@@ -1,6 +1,7 @@
 === Eight Day Week Print Workflow ===
 Contributors:      10up, observerteam, joshlevinson, brs14ku, jeffpaul
 Tags:              print, workflow, editorial
+Requires PHP:      8.2
 Tested up to:      7.1
 Stable tag:        1.4.0
 License:           GPL-2.0-or-later
