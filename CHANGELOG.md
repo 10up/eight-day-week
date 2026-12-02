@@ -3,13 +3,6 @@
 All notable changes to this project will be documented in this file, per [the Keep a Changelog standard](http://keepachangelog.com/).
 
 ## [Unreleased]
-**Note that this release bumps the PHP minimum version from 7.4 to 8.2.**
-
-### Changed
-- Raise the minimum supported PHP version to 8.2 and test through PHP 8.5.
-
-### Fixed
-- Replace the deprecated `HTML-ENTITIES` conversion in the article XML export, which broke UTF-8 characters such as em-dashes.
 
 ## [1.4.0] - 2026-09-17
 **Note that this release bumps the WordPress minimum version from 6.7 to 6.9.**
