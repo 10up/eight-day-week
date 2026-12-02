@@ -14,7 +14,7 @@
 	],
 	"minimum-stability": "dev",
 	"require": {
-		"php": ">=7.4"
+		"php": ">=8.2"
 	},
 	"scripts": {
 		"phpcs": "./vendor/bin/phpcs --standard=./phpcs.xml -p .",
