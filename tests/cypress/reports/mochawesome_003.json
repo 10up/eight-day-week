@@ -1,0 +1,179 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 4,
+    "passes": 0,
+    "pending": 0,
+    "failures": 4,
+    "start": "2026-12-01T13:18:57.237Z",
+    "end": "2026-12-01T13:19:00.778Z",
+    "duration": 3541,
+    "testsRegistered": 4,
+    "passPercent": 0,
+    "pendingPercent": 0,
+    "other": 0,
+    "hasOther": false,
+    "skipped": 0,
+    "hasSkipped": false
+  },
+  "results": [
+    {
+      "uuid": "2cb6650c-b75c-4b34-b4f3-c3fd816243e5",
+      "title": "",
+      "fullFile": "tests/cypress/e2e/print.test.js",
+      "file": "tests/cypress/e2e/print.test.js",
+      "beforeHooks": [],
+      "afterHooks": [],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "0cf9560f-f356-4863-8678-d65f3299e2ff",
+          "title": "Publish a new print issue",
+          "fullFile": "",
+          "file": "",
+          "beforeHooks": [],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "Open new print issue page",
+              "fullTitle": "Publish a new print issue Open new print issue page",
+              "timedOut": null,
+              "duration": 2401,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "cy.visit(`/wp-admin/post-new.php?post_type=print-issue`);\ncy.get(\"#title\").type(\"Print Title 01\");\ncy.get(\"#pi-section-add\").click();\ncy.get(\"#pi-section-name\").type(\"Section title 1\");\ncy.get(\"#pi-section-add-confirm\").click();\ncy.get(\".pi-article-add:visible\").should('exist').click();\ncy.get(\".pi-article-title:visible\").type(\"Hello\");\ncy.intercept('GET', '/wp-admin/admin-ajax.php*').as('ajaxRequest');\ncy.wait('@ajaxRequest').its('response.statusCode').should('eq', 200);\ncy.get(\"body\").then($body => {\n  if ($body.find(\".ui-menu-item\").length > 0) {\n    cy.get(\".ui-menu-item\").click();\n  } else {\n    cy.get(\".ui-menu-item-wrapper\").click();\n  }\n});\ncy.get(\"#normal-sortables .button-primary:visible\").click();",
+              "err": {
+                "message": "CypressError: `cy.visit()` failed trying to load:\n\nhttp://localhost:8889/wp-admin/post-new.php?post_type=print-issue\n\nThe response we received from your web server was:\n\n  > 500: Internal Server Error\n\nThis was considered a failure because the status code was not `2xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`",
+                "estack": "CypressError: `cy.visit()` failed trying to load:\n\nhttp://localhost:8889/wp-admin/post-new.php?post_type=print-issue\n\nThe response we received from your web server was:\n\n  > 500: Internal Server Error\n\nThis was considered a failure because the status code was not `2xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n    at <unknown> (http://localhost:8889/__cypress/runner/cypress_runner.js:133553:76)\n    at visitFailedByErr (http://localhost:8889/__cypress/runner/cypress_runner.js:133143:12)\n    at <unknown> (http://localhost:8889/__cypress/runner/cypress_runner.js:133536:13)\n    at tryCatcher (http://localhost:8889/__cypress/runner/cypress_runner.js:1780:23)\n    at Promise._settlePromiseFromHandler (http://localhost:8889/__cypress/runner/cypress_runner.js:1492:31)\n    at Promise._settlePromise (http://localhost:8889/__cypress/runner/cypress_runner.js:1549:18)\n    at Promise._settlePromise0 (http://localhost:8889/__cypress/runner/cypress_runner.js:1594:10)\n    at Promise._settlePromises (http://localhost:8889/__cypress/runner/cypress_runner.js:1670:18)\n    at _drainQueueStep (http://localhost:8889/__cypress/runner/cypress_runner.js:2380:12)\n    at _drainQueue (http://localhost:8889/__cypress/runner/cypress_runner.js:2373:9)\n    at Async._drainQueues (http://localhost:8889/__cypress/runner/cypress_runner.js:2389:5)\n    at Async.drainQueues (http://localhost:8889/__cypress/runner/cypress_runner.js:2259:14)\nFrom Your Spec Code:\n    at Context.eval (webpack:///./e2e/print.test.js:7:5)",
+                "diff": null
+              },
+              "uuid": "975a3518-edba-482f-be90-c9a0f5f788b2",
+              "parentUUID": "0cf9560f-f356-4863-8678-d65f3299e2ff",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "Add multiple section and Edit issue",
+              "fullTitle": "Publish a new print issue Add multiple section and Edit issue",
+              "timedOut": null,
+              "duration": 352,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "cy.visit(`wp-admin/edit.php?post_type=print-issue`);\ncy.get('a.row-title').contains(\"Print Title 01\").first().click();\ncy.get(\"#title\").clear();\ncy.get(\"#title\").type(\"Print Title 02\");\ncy.get(\"#pi-section-add\").click();\ncy.get(\"#pi-section-name\").type(\"Section title 2\");\ncy.get(\"#pi-section-add-confirm\").click();\ncy.get(\".pi-article-add:visible\").eq(1).should('exist').click();\ncy.get(\".pi-article-title:visible\").eq(1).type(\"Hello\");\ncy.intercept('GET', '/wp-admin/admin-ajax.php*').as('ajaxRequest');\ncy.wait('@ajaxRequest').its('response.statusCode').should('eq', 200);\ncy.get(\"body\").then($body => {\n  if ($body.find(\".ui-menu-item\").length > 0) {\n    cy.get(\".ui-menu-item\").click();\n  } else {\n    cy.get(\".ui-menu-item-wrapper\").click();\n  }\n});\ncy.get(\"#normal-sortables .button-primary:visible\").eq(1).click();",
+              "err": {
+                "message": "CypressError: `cy.visit()` failed trying to load:\n\nhttp://localhost:8889/wp-admin/edit.php?post_type=print-issue\n\nThe response we received from your web server was:\n\n  > 500: Internal Server Error\n\nThis was considered a failure because the status code was not `2xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`",
+                "estack": "CypressError: `cy.visit()` failed trying to load:\n\nhttp://localhost:8889/wp-admin/edit.php?post_type=print-issue\n\nThe response we received from your web server was:\n\n  > 500: Internal Server Error\n\nThis was considered a failure because the status code was not `2xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n    at <unknown> (http://localhost:8889/__cypress/runner/cypress_runner.js:133553:76)\n    at visitFailedByErr (http://localhost:8889/__cypress/runner/cypress_runner.js:133143:12)\n    at <unknown> (http://localhost:8889/__cypress/runner/cypress_runner.js:133536:13)\n    at tryCatcher (http://localhost:8889/__cypress/runner/cypress_runner.js:1780:23)\n    at Promise._settlePromiseFromHandler (http://localhost:8889/__cypress/runner/cypress_runner.js:1492:31)\n    at Promise._settlePromise (http://localhost:8889/__cypress/runner/cypress_runner.js:1549:18)\n    at Promise._settlePromise0 (http://localhost:8889/__cypress/runner/cypress_runner.js:1594:10)\n    at Promise._settlePromises (http://localhost:8889/__cypress/runner/cypress_runner.js:1670:18)\n    at _drainQueueStep (http://localhost:8889/__cypress/runner/cypress_runner.js:2380:12)\n    at _drainQueue (http://localhost:8889/__cypress/runner/cypress_runner.js:2373:9)\n    at Async._drainQueues (http://localhost:8889/__cypress/runner/cypress_runner.js:2389:5)\n    at Async.drainQueues (http://localhost:8889/__cypress/runner/cypress_runner.js:2259:14)\nFrom Your Spec Code:\n    at Context.eval (webpack:///./e2e/print.test.js:27:5)",
+                "diff": null
+              },
+              "uuid": "88c828b5-4ec5-4637-8143-5a1e805a26ab",
+              "parentUUID": "0cf9560f-f356-4863-8678-d65f3299e2ff",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "Export Issues",
+              "fullTitle": "Publish a new print issue Export Issues",
+              "timedOut": null,
+              "duration": 374,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "cy.visit(`wp-admin/edit.php?post_type=print-issue`);\ncy.get('a.row-title').contains(\"Print Title 02\").first().click();\ncy.window().document().then(function (doc) {\n  doc.addEventListener('click', () => {\n    setTimeout(function () {\n      doc.location.reload();\n    }, 5000);\n  });\n  cy.get('#article-export-all').click();\n});",
+              "err": {
+                "message": "CypressError: `cy.visit()` failed trying to load:\n\nhttp://localhost:8889/wp-admin/edit.php?post_type=print-issue\n\nThe response we received from your web server was:\n\n  > 500: Internal Server Error\n\nThis was considered a failure because the status code was not `2xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`",
+                "estack": "CypressError: `cy.visit()` failed trying to load:\n\nhttp://localhost:8889/wp-admin/edit.php?post_type=print-issue\n\nThe response we received from your web server was:\n\n  > 500: Internal Server Error\n\nThis was considered a failure because the status code was not `2xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n    at <unknown> (http://localhost:8889/__cypress/runner/cypress_runner.js:133553:76)\n    at visitFailedByErr (http://localhost:8889/__cypress/runner/cypress_runner.js:133143:12)\n    at <unknown> (http://localhost:8889/__cypress/runner/cypress_runner.js:133536:13)\n    at tryCatcher (http://localhost:8889/__cypress/runner/cypress_runner.js:1780:23)\n    at Promise._settlePromiseFromHandler (http://localhost:8889/__cypress/runner/cypress_runner.js:1492:31)\n    at Promise._settlePromise (http://localhost:8889/__cypress/runner/cypress_runner.js:1549:18)\n    at Promise._settlePromise0 (http://localhost:8889/__cypress/runner/cypress_runner.js:1594:10)\n    at Promise._settlePromises (http://localhost:8889/__cypress/runner/cypress_runner.js:1670:18)\n    at _drainQueueStep (http://localhost:8889/__cypress/runner/cypress_runner.js:2380:12)\n    at _drainQueue (http://localhost:8889/__cypress/runner/cypress_runner.js:2373:9)\n    at Async._drainQueues (http://localhost:8889/__cypress/runner/cypress_runner.js:2389:5)\n    at Async.drainQueues (http://localhost:8889/__cypress/runner/cypress_runner.js:2259:14)\nFrom Your Spec Code:\n    at Context.eval (webpack:///./e2e/print.test.js:49:5)",
+                "diff": null
+              },
+              "uuid": "dafd39c7-3810-4b39-a74d-af606bedce5d",
+              "parentUUID": "0cf9560f-f356-4863-8678-d65f3299e2ff",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "Delete issue",
+              "fullTitle": "Publish a new print issue Delete issue",
+              "timedOut": null,
+              "duration": 352,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "cy.visit(`wp-admin/edit.php?post_type=print-issue`);\ncy.get('a.row-title').contains(\"Print Title 02\").first().click();\ncy.get('.submitdelete').click();",
+              "err": {
+                "message": "CypressError: `cy.visit()` failed trying to load:\n\nhttp://localhost:8889/wp-admin/edit.php?post_type=print-issue\n\nThe response we received from your web server was:\n\n  > 500: Internal Server Error\n\nThis was considered a failure because the status code was not `2xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`",
+                "estack": "CypressError: `cy.visit()` failed trying to load:\n\nhttp://localhost:8889/wp-admin/edit.php?post_type=print-issue\n\nThe response we received from your web server was:\n\n  > 500: Internal Server Error\n\nThis was considered a failure because the status code was not `2xx`.\n\nIf you do not want status codes to cause failures pass the option: `failOnStatusCode: false`\n    at <unknown> (http://localhost:8889/__cypress/runner/cypress_runner.js:133553:76)\n    at visitFailedByErr (http://localhost:8889/__cypress/runner/cypress_runner.js:133143:12)\n    at <unknown> (http://localhost:8889/__cypress/runner/cypress_runner.js:133536:13)\n    at tryCatcher (http://localhost:8889/__cypress/runner/cypress_runner.js:1780:23)\n    at Promise._settlePromiseFromHandler (http://localhost:8889/__cypress/runner/cypress_runner.js:1492:31)\n    at Promise._settlePromise (http://localhost:8889/__cypress/runner/cypress_runner.js:1549:18)\n    at Promise._settlePromise0 (http://localhost:8889/__cypress/runner/cypress_runner.js:1594:10)\n    at Promise._settlePromises (http://localhost:8889/__cypress/runner/cypress_runner.js:1670:18)\n    at _drainQueueStep (http://localhost:8889/__cypress/runner/cypress_runner.js:2380:12)\n    at _drainQueue (http://localhost:8889/__cypress/runner/cypress_runner.js:2373:9)\n    at Async._drainQueues (http://localhost:8889/__cypress/runner/cypress_runner.js:2389:5)\n    at Async.drainQueues (http://localhost:8889/__cypress/runner/cypress_runner.js:2259:14)\nFrom Your Spec Code:\n    at Context.eval (webpack:///./e2e/print.test.js:61:5)",
+                "diff": null
+              },
+              "uuid": "9049e8f7-c4b8-4f95-81c6-48af4e91c785",
+              "parentUUID": "0cf9560f-f356-4863-8678-d65f3299e2ff",
+              "isHook": false,
+              "skipped": false
+            }
+          ],
+          "suites": [],
+          "passes": [],
+          "failures": [
+            "975a3518-edba-482f-be90-c9a0f5f788b2",
+            "88c828b5-4ec5-4637-8143-5a1e805a26ab",
+            "dafd39c7-3810-4b39-a74d-af606bedce5d",
+            "9049e8f7-c4b8-4f95-81c6-48af4e91c785"
+          ],
+          "pending": [],
+          "skipped": [],
+          "duration": 3479,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 2000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 2000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "7.2.0"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "mochawesome",
+        "saveHtml": false,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "8.1.1"
+    },
+    "marge": {
+      "options": {
+        "mochaFile": "mochawesome-[name]",
+        "reportDir": "tests/cypress/reports",
+        "overwrite": false,
+        "html": false,
+        "json": true
+      },
+      "version": "6.3.2"
+    }
+  }
+}

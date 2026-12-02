@@ -1,0 +1,144 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 3,
+    "passes": 3,
+    "pending": 0,
+    "failures": 0,
+    "start": "2026-12-01T13:23:37.645Z",
+    "end": "2026-12-01T13:23:42.547Z",
+    "duration": 4902,
+    "testsRegistered": 3,
+    "passPercent": 100,
+    "pendingPercent": 0,
+    "other": 0,
+    "hasOther": false,
+    "skipped": 0,
+    "hasSkipped": false
+  },
+  "results": [
+    {
+      "uuid": "b3d51e6b-f5e4-4148-9d69-c06cae67805a",
+      "title": "",
+      "fullFile": "tests/cypress/e2e/publications.test.js",
+      "file": "tests/cypress/e2e/publications.test.js",
+      "beforeHooks": [],
+      "afterHooks": [],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "683d1ac8-1cd8-4970-bc6e-f9743c1e5054",
+          "title": "Publications",
+          "fullFile": "",
+          "file": "",
+          "beforeHooks": [],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "Create Publications",
+              "fullTitle": "Publications Create Publications",
+              "timedOut": null,
+              "duration": 2248,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.visit(`wp-admin/edit-tags.php?taxonomy=print_issue_publication&post_type=print-issue`);\ncy.get('#tag-name').type('Weekly Articles');\ncy.get('#submit').click();\n// Verify successful creation\ncy.get('.notice-success').should('be.visible').and('contain', 'Item added.');\ncy.get('#the-list').should('contain', 'Weekly Articles');",
+              "err": {},
+              "uuid": "f58654b0-5fb1-4d14-8db9-bbc74ec4ddf1",
+              "parentUUID": "683d1ac8-1cd8-4970-bc6e-f9743c1e5054",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "Edit Publications",
+              "fullTitle": "Publications Edit Publications",
+              "timedOut": null,
+              "duration": 1590,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.visit(`wp-admin/edit-tags.php?taxonomy=print_issue_publication&post_type=print-issue`);\ncy.get('a.row-title').contains(\"Weekly Articles\").first().click();\ncy.get('#name').clear();\ncy.get('#name').type('Monthly Articles');\ncy.get('.button').click();\n// Verify successful edit\ncy.get('.notice-success').should('be.visible').and('contain', 'Item updated.');\ncy.visit(`wp-admin/edit-tags.php?taxonomy=print_issue_publication&post_type=print-issue`);\ncy.get('#the-list').should('contain', 'Monthly Articles');",
+              "err": {},
+              "uuid": "dd80c32f-714a-4c7c-81f9-1156d63623e5",
+              "parentUUID": "683d1ac8-1cd8-4970-bc6e-f9743c1e5054",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "Delete Publications",
+              "fullTitle": "Publications Delete Publications",
+              "timedOut": null,
+              "duration": 1025,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.visit(`wp-admin/edit-tags.php?taxonomy=print_issue_publication&post_type=print-issue`);\ncy.get('a.row-title').contains(\"Monthly Articles\").first().click();\ncy.get('.delete').click();\n// Verify successful deletion\ncy.get('#the-list').should('not.contain', 'Monthly Articles');",
+              "err": {},
+              "uuid": "d65be311-c48a-47ca-98b9-088b16dd8455",
+              "parentUUID": "683d1ac8-1cd8-4970-bc6e-f9743c1e5054",
+              "isHook": false,
+              "skipped": false
+            }
+          ],
+          "suites": [],
+          "passes": [
+            "f58654b0-5fb1-4d14-8db9-bbc74ec4ddf1",
+            "dd80c32f-714a-4c7c-81f9-1156d63623e5",
+            "d65be311-c48a-47ca-98b9-088b16dd8455"
+          ],
+          "failures": [],
+          "pending": [],
+          "skipped": [],
+          "duration": 4863,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 2000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 2000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "7.2.0"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "mochawesome",
+        "saveHtml": false,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "8.1.1"
+    },
+    "marge": {
+      "options": {
+        "mochaFile": "mochawesome-[name]",
+        "reportDir": "tests/cypress/reports",
+        "overwrite": false,
+        "html": false,
+        "json": true
+      },
+      "version": "6.3.2"
+    }
+  }
+}

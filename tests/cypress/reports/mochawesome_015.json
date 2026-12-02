@@ -1,0 +1,110 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 1,
+    "passes": 0,
+    "pending": 0,
+    "failures": 1,
+    "start": "2026-12-01T13:21:51.850Z",
+    "end": "2026-12-01T13:21:58.699Z",
+    "duration": 6849,
+    "testsRegistered": 1,
+    "passPercent": 0,
+    "pendingPercent": 0,
+    "other": 0,
+    "hasOther": false,
+    "skipped": 0,
+    "hasSkipped": false
+  },
+  "results": [
+    {
+      "uuid": "4189e798-900d-496e-9ee0-82e73ad5841e",
+      "title": "",
+      "fullFile": "tests/cypress/e2e/user-custom-role.test.js",
+      "file": "tests/cypress/e2e/user-custom-role.test.js",
+      "beforeHooks": [],
+      "afterHooks": [],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "9de6e718-cce0-4398-984c-cd39807661aa",
+          "title": "Check Custom Role",
+          "fullFile": "",
+          "file": "",
+          "beforeHooks": [],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "Change user role Role to Print Editor and remove Print Editor role",
+              "fullTitle": "Check Custom Role Change user role Role to Print Editor and remove Print Editor role",
+              "timedOut": null,
+              "duration": 6823,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "cy.visit(`wp-admin/users.php`);\ncy.get('#user_2').click();\ncy.get('[type=\"checkbox\"]').check('2');\ncy.get('#new_role').select('editor');\ncy.get('#pp-print-role').select('print_editor');\ncy.get('#changeit').click();\ncy.get('#message').should('be.visible').and('contain', 'Changed roles.');\ncy.get('#user-2 td.print_role').contains('Print Editor').should('exist');\ncy.get('[type=\"checkbox\"]').check('2');\ncy.get('#new_role').select('editor');\ncy.get('#pp-print-role').select('remove');\ncy.get('#changeit').click();\ncy.get('#message').should('be.visible').and('contain', 'Changed roles.');\ncy.get('#user-2 td.print_role').contains('Print Editor').should('not.exist');",
+              "err": {
+                "message": "AssertionError: Timed out retrying after 4000ms: Expected to find element: `#pp-print-role`, but never found it.",
+                "estack": "AssertionError: Timed out retrying after 4000ms: Expected to find element: `#pp-print-role`, but never found it.\n    at Context.eval (webpack:///./e2e/user-custom-role.test.js:11:11)",
+                "diff": null
+              },
+              "uuid": "600847f4-0764-40a0-b21c-432192773ce8",
+              "parentUUID": "9de6e718-cce0-4398-984c-cd39807661aa",
+              "isHook": false,
+              "skipped": false
+            }
+          ],
+          "suites": [],
+          "passes": [],
+          "failures": [
+            "600847f4-0764-40a0-b21c-432192773ce8"
+          ],
+          "pending": [],
+          "skipped": [],
+          "duration": 6823,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 2000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 2000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "7.2.0"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "mochawesome",
+        "saveHtml": false,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "8.1.1"
+    },
+    "marge": {
+      "options": {
+        "mochaFile": "mochawesome-[name]",
+        "reportDir": "tests/cypress/reports",
+        "overwrite": false,
+        "html": false,
+        "json": true
+      },
+      "version": "6.3.2"
+    }
+  }
+}

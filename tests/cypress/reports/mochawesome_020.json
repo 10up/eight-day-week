@@ -1,0 +1,106 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 1,
+    "passes": 1,
+    "pending": 0,
+    "failures": 0,
+    "start": "2026-12-01T13:23:43.361Z",
+    "end": "2026-12-01T13:23:47.032Z",
+    "duration": 3671,
+    "testsRegistered": 1,
+    "passPercent": 100,
+    "pendingPercent": 0,
+    "other": 0,
+    "hasOther": false,
+    "skipped": 0,
+    "hasSkipped": false
+  },
+  "results": [
+    {
+      "uuid": "b25cdf6d-ba49-4f31-831c-292eb9a0aa7e",
+      "title": "",
+      "fullFile": "tests/cypress/e2e/user-custom-role.test.js",
+      "file": "tests/cypress/e2e/user-custom-role.test.js",
+      "beforeHooks": [],
+      "afterHooks": [],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "10da4fd3-71bb-4d80-a357-23d08afc5708",
+          "title": "Check Custom Role",
+          "fullFile": "",
+          "file": "",
+          "beforeHooks": [],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "Change user role Role to Print Editor and remove Print Editor role",
+              "fullTitle": "Check Custom Role Change user role Role to Print Editor and remove Print Editor role",
+              "timedOut": null,
+              "duration": 3647,
+              "state": "passed",
+              "speed": "fast",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.visit(`wp-admin/users.php`);\ncy.get('#user_2').click();\ncy.get('[type=\"checkbox\"]').check('2');\ncy.get('#new_role').select('editor');\ncy.get('#pp-print-role').select('print_editor');\ncy.get('#changeit').click();\ncy.get('#message').should('be.visible').and('contain', 'Changed roles.');\ncy.get('#user-2 td.print_role').contains('Print Editor').should('exist');\ncy.get('[type=\"checkbox\"]').check('2');\ncy.get('#new_role').select('editor');\ncy.get('#pp-print-role').select('remove');\ncy.get('#changeit').click();\ncy.get('#message').should('be.visible').and('contain', 'Changed roles.');\ncy.get('#user-2 td.print_role').contains('Print Editor').should('not.exist');",
+              "err": {},
+              "uuid": "55e96913-0928-4bd7-896b-08e6c19726dd",
+              "parentUUID": "10da4fd3-71bb-4d80-a357-23d08afc5708",
+              "isHook": false,
+              "skipped": false
+            }
+          ],
+          "suites": [],
+          "passes": [
+            "55e96913-0928-4bd7-896b-08e6c19726dd"
+          ],
+          "failures": [],
+          "pending": [],
+          "skipped": [],
+          "duration": 3647,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 2000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 2000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "7.2.0"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "mochawesome",
+        "saveHtml": false,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "8.1.1"
+    },
+    "marge": {
+      "options": {
+        "mochaFile": "mochawesome-[name]",
+        "reportDir": "tests/cypress/reports",
+        "overwrite": false,
+        "html": false,
+        "json": true
+      },
+      "version": "6.3.2"
+    }
+  }
+}
