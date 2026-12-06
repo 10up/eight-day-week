@@ -72,11 +72,7 @@ class Article_XML {
 
 		$dom = new \DOMDocument();
 		$dom->loadHTML(
-			mb_convert_encoding(
-				$content,
-				apply_filters( __NAMESPACE__ . '\dom_encoding_from', 'HTML-ENTITIES' ),
-				apply_filters( __NAMESPACE__ . '\dom_encoding_to', 'UTF-8' )
-			)
+			mb_encode_numericentity( $content, array( 0x80, 0x10FFFF, 0, ~0 ), 'UTF-8' )
 		);
 
 		// Perform dom manipulations.

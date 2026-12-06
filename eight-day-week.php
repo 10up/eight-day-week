@@ -3,9 +3,9 @@
  * Plugin Name:       Eight Day Week
  * Plugin URI:        https://github.com/10up/eight-day-week
  * Description:       Optimize publication workflows by using WordPress as your print CMS.
- * Version:           1.3.0
- * Requires at least: 6.7
- * Requires PHP:      7.4
+ * Version:           1.4.0
+ * Requires at least: 6.9
+ * Requires PHP:      8.2
  * Author:            10up
  * Author URI:        https://10up.com
  * License:           GPL-2.0-or-later
@@ -42,7 +42,7 @@ require_once __DIR__ . '/vip-compat.php';
 require_once __DIR__ . '/plugins.php';
 
 // Useful global constants.
-define( 'EDW_VERSION', '1.3.0' );
+define( 'EDW_VERSION', '1.4.0' );
 define( 'EDW_URL', Eight_Day_Week\plugins_url( __FILE__ ) );
 define( 'EDW_PATH', __DIR__ . '/' );
 define( 'EDW_INC', EDW_PATH . 'includes/' );
@@ -72,7 +72,7 @@ define( 'EDW_AJAX_NONCE_SLUG', 'edw_ajax_nonce' );
  * @return string Minimum version required.
  */
 function edw_minimum_php_requirement() {
-	return '7.4';
+	return '8.2';
 }
 
 /**
