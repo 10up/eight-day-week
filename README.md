@@ -67,7 +67,7 @@ Issue Statuses | Publications | Article Statuses
 ## Requirements
 
 * PHP 8.2+
-* [WordPress](http://wordpress.org) 6.5+
+* [WordPress](http://wordpress.org) 7.0+
 
 ## Installation
 
