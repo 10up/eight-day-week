@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/10up/eight-day-week
  * Description:       Optimize publication workflows by using WordPress as your print CMS.
  * Version:           1.4.0
- * Requires at least: 6.9
+ * Requires at least: 7.0
  * Requires PHP:      8.2
  * Author:            10up
  * Author URI:        https://10up.com
