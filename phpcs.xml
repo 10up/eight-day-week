@@ -16,7 +16,7 @@
 	<exclude-pattern>vendor/</exclude-pattern>
 	<exclude-pattern>tests/</exclude-pattern>
 
-	<config name="minimum_supported_wp_version" value="6.7"/>
+	<config name="minimum_supported_wp_version" value="7.0"/>
 	<config name="testVersion" value="8.2-"/>
 
 	<rule ref="WordPress.NamingConventions.ValidHookName">
