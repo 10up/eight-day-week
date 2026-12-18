@@ -47,3 +47,6 @@ jobs:
         with:
           build-dir: plugin-package/${{ github.event.repository.name }}
           slug: eight-day-week-print-workflow
+          # The edw_ and namespaced names are public, and PHPCS checks prefixes against the
+          # plugin's own. The header name "Eight Day Week" stays.
+          ignore-codes: mismatched_plugin_name,WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
