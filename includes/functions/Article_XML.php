@@ -33,7 +33,7 @@ class Article_XML {
 	/**
 	 * Images
 	 *
-	 * @var array Images
+	 * @var array<string, string> Images
 	 */
 	public $images;
 
@@ -174,7 +174,7 @@ class Article_XML {
 	 *
 	 * @param object $article WP_Post article.
 	 *
-	 * @return array with elements
+	 * @return array<string, mixed> with elements
 	 */
 	public function get_outer_elements( $article ) {
 
@@ -206,7 +206,7 @@ class Article_XML {
 	 *
 	 * @param bool|int    $attachment_id The ID of the attachment. Defaults to false.
 	 * @param bool|string $attachment_path The path of the attachment. Defaults to false.
-	 * @return array An array containing the image path and filename.
+	 * @return string[] An array containing the image path and filename.
 	 */
 	public function get_image_name( $attachment_id = false, $attachment_path = false ) {
 		$image_filename = '';
@@ -231,8 +231,8 @@ class Article_XML {
 	/**
 	 * Formats tag for attachment name and caption
 	 *
-	 * @param string $attachment_name Attachment name.
-	 * @param string $attachment_caption Attachment caption (optional).
+	 * @param string       $attachment_name Attachment name.
+	 * @param string|false $attachment_caption Attachment caption (optional).
 	 *
 	 * @return String with formatted image tag
 	 */
@@ -243,8 +243,9 @@ class Article_XML {
 	/**
 	 * Appends various elements
 	 *
-	 * @param object $xml_elements XML Document + children.
-	 * @param array  $outer_elements Elements to add to the root element.
+	 * @param object               $xml_elements XML Document + children.
+	 * @param array<string, mixed> $outer_elements Elements to add to the root element.
+	 * @return void
 	 */
 	public function add_outer_elements( $xml_elements, $outer_elements ) {
 		foreach ( $outer_elements as $tag_name => $value ) {
@@ -318,6 +319,7 @@ class Article_XML {
 	 * Adds the first author's name to the article element
 	 *
 	 * @param \DOMElement $article_element The root article element.
+	 * @return void
 	 */
 	public function add_author_name( $article_element ) {
 		$article_element->setAttribute( 'author', html_entity_decode( $this->get_first_author_name(), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) );
@@ -328,6 +330,7 @@ class Article_XML {
 	 *
 	 * @param \DOMElement $article_element The root article element.
 	 * @param string      $title The post title to add.
+	 * @return void
 	 */
 	public function add_post_title( $article_element, $title ) {
 		$article_element->setAttribute( 'title', html_entity_decode( $title, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) );
@@ -338,6 +341,7 @@ class Article_XML {
 	 *
 	 * @param \DOMElement $article_element The root article element.
 	 * @param string      $comment The post comment to add.
+	 * @return void
 	 */
 	public function add_post_comment( $article_element, $comment ) {
 		$article_element->setAttribute( 'comment', html_entity_decode( $comment, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) );
@@ -346,8 +350,8 @@ class Article_XML {
 	/**
 	 * Adds attributes to an article element.
 	 *
-	 * @param mixed $article_element The article element to add attributes to.
-	 * @param array $elements An array of elements.
+	 * @param mixed                $article_element The article element to add attributes to.
+	 * @param array<string, mixed> $elements An array of elements.
 	 * @return void
 	 */
 	public function add_article_attributes( $article_element, $elements ) {
@@ -383,6 +387,7 @@ class Article_XML {
 	 *
 	 * @param \DOMDocument $dom The DOM document to remove elements from.
 	 * @throws \Exception If an error occurs while removing elements.
+	 * @return void
 	 */
 	public function remove_elements( $dom ) {
 		$elements_to_remove = apply_filters( __NAMESPACE__ . '\remove_elements', array( 'img' ) );

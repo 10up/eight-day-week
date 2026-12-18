@@ -100,6 +100,8 @@ if ( ! edw_site_meets_php_requirements() ) {
 /**
  * Calls the setup function of any namespaced files
  * in the includes/functions dir
+ *
+ * @return void
  */
 function edw_bootstrap() {
 
@@ -146,7 +148,7 @@ add_action( 'after_setup_theme', 'edw_bootstrap' );
 /**
  * Builds a map of files + namespaces
  *
- * @return array Map of files => namespace
+ * @return array<string, string> Map of files => namespace
  */
 function edw_build_namespace_map() {
 

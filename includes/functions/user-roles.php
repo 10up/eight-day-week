@@ -13,40 +13,43 @@ use Eight_Day_Week as PP;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
+ * Add an action hook and associate it with a callback function.
+ *
+ * @param string $func The name of the action hook to add.
+ * @return void
+ */
+function a( $func ) {
+	add_action( $func, ns( $func ) );
+}
+
+/**
+ * Add a filter hook and associate it with a callback function.
+ *
+ * @param string $func The name of the filter hook to add.
+ * @return void
+ */
+function f( $func ) {
+	add_filter( $func, ns( $func ) );
+}
+
+/**
  * Default setup routine
  *
  * @uses add_action()
  * @uses do_action()
+ * @return void
  */
 function setup() {
-	/**
-	 * A function that returns the fully qualified namespace of a given function.
-	 *
-	 * @param string $func The name of the function.
-	 * @return string The fully qualified namespace of the function.
-	 */
-	function ns( $func ) {
-		return __NAMESPACE__ . "\\$func";
-	}
-
-	/**
-	 * Add an action hook and associate it with a callback function.
-	 *
-	 * @param string $func The name of the action hook to add.
-	 */
-	function a( $func ) {
-		add_action( $func, ns( $func ) );
-	}
-
-	/**
-	 * Add a filter hook and associate it with a callback function.
-	 *
-	 * @param string $func The name of the filter hook to add.
-	 */
-	function f( $func ) {
-		add_filter( $func, ns( $func ) );
-	}
-
 	add_action( 'Eight_Day_Week\Core\init', ns( 'add_roles' ) );
 
 	f( 'editable_roles' );
@@ -73,6 +76,8 @@ $edw_roles = array( 'print_editor', 'print_production' );
 
 /**
  * Adds the various roles used by Eight Day Week
+ *
+ * @return void
  */
 function add_roles() {
 	add_print_editor_role();
@@ -82,6 +87,8 @@ function add_roles() {
 
 /**
  * Adds Print Editor role
+ *
+ * @return void
  */
 function add_print_editor_role() {
 	PP\duplicate_role(
@@ -95,7 +102,7 @@ function add_print_editor_role() {
 /**
  * Gets capabilities for print editors
  *
- * @return array Capabilities for print editors
+ * @return array<string, bool> Capabilities for print editors
  */
 function get_editor_caps() {
 	$pt = EDW_PRINT_ISSUE_CPT;
@@ -124,6 +131,8 @@ function get_editor_caps() {
 
 /**
  * Adds Print Editor role
+ *
+ * @return void
  */
 function add_print_production_role() {
 	PP\duplicate_role(
@@ -137,7 +146,7 @@ function add_print_production_role() {
 /**
  * Gets capabilities for print production
  *
- * @return array Capabilities for print production
+ * @return array<string, bool> Capabilities for print production
  */
 function get_production_caps() {
 	$pt = EDW_PRINT_ISSUE_CPT;
@@ -157,6 +166,8 @@ function get_production_caps() {
 
 /**
  * Assigns print capabilities to WP built in roles
+ *
+ * @return void
  */
 function add_caps_to_built_in_roles() {
 	// Use array keys so things like edit_post => false don't come over.
@@ -166,9 +177,9 @@ function add_caps_to_built_in_roles() {
 /**
  * Removes print roles from the default dropdown
  *
- * @param array $roles Roles from the filter.
+ * @param array<string, array<string, mixed>> $roles Roles from the filter.
  *
- * @return array Non-print roles
+ * @return array<string, array<string, mixed>> Non-print roles
  */
 function editable_roles( $roles ) {
 	global $edw_roles;
@@ -181,6 +192,7 @@ function editable_roles( $roles ) {
  * Outputs the Print Role select on the user editor screen
  *
  * @param string $which The location of the extra table nav markup: 'top' or 'bottom'.
+ * @return void
  */
 function output_print_role_on_user_list_table( $which ) {
 	global $edw_roles;
@@ -209,7 +221,7 @@ function output_print_role_on_user_list_table( $which ) {
  * For some unknown reason, the wp_roles func was undefined on staging.
  * This func is based on that one, and gets the role_names prop of \WP_Roles
  *
- * @return array Role names
+ * @return array<string, string> Role names
  */
 function get_role_names() {
 	return wp_roles()->role_names;
@@ -223,7 +235,7 @@ function get_role_names() {
  *
  * @param \WP_User $user User to query.
  *
- * @return array Print Roles
+ * @return string[] Print Roles
  */
 function get_user_print_roles( $user ) {
 	global $edw_roles;
@@ -233,7 +245,7 @@ function get_user_print_roles( $user ) {
 	// Flip to check values as if they were keys (to match WP_Roles->roles format).
 	// Flip back to get back indexed array for later.
 	$non_built_in = array_flip( array_diff_key( array_flip( $current_roles ), $roles ) );
-	if ( ! $non_built_in || ! is_array( $non_built_in ) ) {
+	if ( ! $non_built_in ) {
 		return array();
 	}
 	return array_intersect( $edw_roles, $non_built_in );
@@ -241,6 +253,8 @@ function get_user_print_roles( $user ) {
 
 /**
  * Add/remove print roles to a user
+ *
+ * @return void
  */
 function update_users_print_role() {
 
@@ -317,9 +331,10 @@ function update_users_print_role() {
  * WP uses set_role, which strips the user's print role
  * This hooks onto that action, and adds the print role back.
  *
- * @param int    $user_id The ID of the user.
- * @param string $new_role The new role to be added.
- * @param array  $old_roles The array of old roles.
+ * @param int      $user_id The ID of the user.
+ * @param string   $new_role The new role to be added.
+ * @param string[] $old_roles The array of old roles.
+ * @return void
  */
 function re_save_print_roles( $user_id, $new_role, $old_roles ) {
 	global $edw_roles;
@@ -361,9 +376,9 @@ function current_user_can_edit_print_issue( $capability = '' ) {
 /**
  * Add the print role column to the user rubric
  *
- * @param array $columns Incoming columns.
+ * @param array<string, string> $columns Incoming columns.
  *
- * @return array
+ * @return array<string, string>
  */
 function add_print_role_column( $columns ) {
 	$columns['print_role'] = __( 'Print Role', 'eight-day-week-print-workflow' );

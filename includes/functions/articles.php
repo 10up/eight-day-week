@@ -14,31 +14,33 @@ use Eight_Day_Week\User_Roles as User;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
+ * Add an action hook and associate it with a callback function.
+ *
+ * @param string $func The name of the action hook to add.
+ * @return void
+ */
+function a( $func ) {
+	add_action( $func, ns( $func ) );
+}
+
+/**
  * Default setup routine
  *
  * @uses add_action()
  * @uses do_action()
+ * @return void
  */
 function setup() {
-	/**
-	 * A function that returns the fully qualified namespace of a given function.
-	 *
-	 * @param string $func The name of the function.
-	 * @return string The fully qualified namespace of the function.
-	 */
-	function ns( $func ) {
-		return __NAMESPACE__ . "\\$func";
-	}
-
-	/**
-	 * Add an action hook and associate it with a callback function.
-	 *
-	 * @param string $func The name of the action hook to add.
-	 */
-	function a( $func ) {
-		add_action( $func, ns( $func ) );
-	}
-
 	add_action( 'edw_section_metabox', ns( 'articles_metabox_output' ), 10, 1 );
 
 	add_action( 'wp_ajax_pp-get-articles', ns( 'get_articles_ajax' ) );
@@ -54,6 +56,7 @@ function setup() {
  * Outputs an AL_Table + inputs to add an article
  *
  * @param int $section_id The current section ID.
+ * @return void
  */
 function articles_metabox_output( $section_id ) {
 	$articles = get_existing_articles( $section_id );
@@ -92,7 +95,8 @@ function articles_metabox_output( $section_id ) {
 /**
  * Displays an AL_Table for provided articles
  *
- * @param \WP_Post[] $articles Set of posts.
+ * @param string[] $articles Article IDs.
+ * @return void
  */
 function existing_articles( $articles ) {
 
@@ -110,7 +114,7 @@ function existing_articles( $articles ) {
  *
  * @param int $section_id Section from which to pull articles.
  *
- * @return \WP_Post[] Posts in a section
+ * @return string[] Article IDs in the section
  */
 function get_existing_articles( $section_id ) {
 	$articles = get_post_meta( $section_id, 'articles', true );
@@ -123,6 +127,8 @@ function get_existing_articles( $section_id ) {
 
 /**
  * Handler for an ajax request to get articles by title search
+ *
+ * @return void
  */
 function get_articles_ajax() {
 	if ( ! check_ajax_referer( EDW_AJAX_NONCE_SLUG, false, false ) ) {
@@ -158,7 +164,7 @@ function get_articles_ajax() {
  *
  * @param string $title Title with which to search.
  *
- * @return array Set of autocomplete-compatible posts
+ * @return array<int, array{label: string, value: int}> Set of autocomplete-compatible posts
  */
 function get_articles_autocomplete( $title ) {
 	$articles     = get_articles( $title );
@@ -196,7 +202,7 @@ function get_article_post_types() {
  *
  * @param string $title The title to search for.
  * @throws \Exception If the title is empty or not valid.
- * @return array The array of matching articles.
+ * @return \WP_Post[] The array of matching articles.
  */
 function get_articles( $title ) {
 	if ( ! $title ) {
@@ -255,6 +261,8 @@ function title_filter( $where, $wp_query ) {
 
 /**
  * Handles a request for the HTML of a new, post-specific AL_Table row
+ *
+ * @return void
  */
 function get_article_row_ajax() {
 	if ( ! check_ajax_referer( EDW_AJAX_NONCE_SLUG, false, false ) ) {
@@ -286,6 +294,7 @@ function get_article_row_ajax() {
  * Saves articles to a section
  *
  * @param int $post_id The current post ID.
+ * @return void
  */
 function save_section_articles( $post_id ) {
 
@@ -331,9 +340,9 @@ function save_section_articles( $post_id ) {
 /**
  * Adds the publish date to the print issue rubric
  *
- * @param array $columns Incoming columns.
+ * @param array<string, string> $columns Incoming columns.
  *
- * @return array Modified columns
+ * @return array<string, string> Modified columns
  */
 function filter_article_columns_date( $columns ) {
 	$columns['date'] = __( 'Publish Date', 'eight-day-week-print-workflow' );

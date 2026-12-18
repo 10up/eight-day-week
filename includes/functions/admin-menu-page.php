@@ -11,31 +11,33 @@ namespace Eight_Day_Week\Admin_Menu_Page;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
+ * Add an action hook and associate it with a callback function.
+ *
+ * @param string $func The name of the action hook to add.
+ * @return void
+ */
+function a( $func ) {
+	add_action( $func, ns( $func ) );
+}
+
+/**
  * Default setup routine
  *
  * @uses add_action()
  * @uses do_action()
+ * @return void
  */
 function setup() {
-	/**
-	 * A function that returns the fully qualified namespace of a given function.
-	 *
-	 * @param string $func The name of the function.
-	 * @return string The fully qualified namespace of the function.
-	 */
-	function ns( $func ) {
-		return __NAMESPACE__ . "\\$func";
-	}
-
-	/**
-	 * Add an action hook and associate it with a callback function.
-	 *
-	 * @param string $func The name of the action hook to add.
-	 */
-	function a( $func ) {
-		add_action( $func, ns( $func ) );
-	}
-
 	a( 'admin_menu' );
 
 	// Dirty hack until https://core.trac.wordpress.org/ticket/22895 is solved.
@@ -56,6 +58,8 @@ function setup() {
 /**
  * Add the admin menu pages!
  * Also provide action for 3rd party hooks
+ *
+ * @return void
  */
 function admin_menu() {
 

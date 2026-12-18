@@ -86,7 +86,7 @@ class AL_Table extends \WP_Posts_List_Table {
 	 * Gets the columns for the table
 	 * Provides a filter for 3rd party columns
 	 *
-	 * @return array Columns
+	 * @return array<string, string> Columns
 	 */
 	public function get_columns() {
 		return apply_filters(
@@ -103,6 +103,8 @@ class AL_Table extends \WP_Posts_List_Table {
 	 *
 	 * Gets the columns (and sets the internal headers property)
 	 * Gets the \WP_Post for each article ID in the current object's set
+	 *
+	 * @return void
 	 */
 	public function prepare_items() {
 		$columns               = $this->get_columns();
@@ -135,6 +137,7 @@ class AL_Table extends \WP_Posts_List_Table {
 	 *
 	 * @param object $item The current item.
 	 * @param int    $level The current item's level (parent relationship level).
+	 * @return void
 	 */
 	public function single_row( $item, $level = 0 ) { // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable -- Parent method compat.
 		if ( property_exists( $item, 'ID' ) ) {
@@ -149,7 +152,7 @@ class AL_Table extends \WP_Posts_List_Table {
 	/**
 	 * Overrides parent method so no bulk actions appear
 	 *
-	 * @return array Empty array
+	 * @return array<string, string> Empty array
 	 */
 	public function get_bulk_actions() {
 		return array();
@@ -168,8 +171,9 @@ class AL_Table extends \WP_Posts_List_Table {
 	/**
 	 * Loops through the given array of posts and calls the single_row() method for each post.
 	 *
-	 * @param array $posts An array of posts to loop through and display.
-	 * @param int   $level The level of the rows to display.
+	 * @param \WP_Post[] $posts An array of posts to loop through and display.
+	 * @param int        $level The level of the rows to display.
+	 * @return void
 	 */
 	public function display_rows( $posts = array(), $level = 0 ) { // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable -- Parent method compat.
 		foreach ( $this->items as $article ) {
@@ -189,10 +193,10 @@ class AL_Table extends \WP_Posts_List_Table {
 	 * Display the article title
 	 * Override the parent method to be moar simpler
 	 *
-	 * @param \WP_Post $item The current post.
-	 * @param string   $classes The posts's css classes.
-	 * @param string   $data The posts's data-attributes.
-	 * @param string   $primary (shrug) Unused here, just keeping in line with parent class.
+	 * @param \WP_Post     $item The current post.
+	 * @param string       $classes The posts's css classes.
+	 * @param string       $data The posts's data-attributes.
+	 * @param string|false $primary (shrug) Unused here, just keeping in line with parent class.
 	 *
 	 * @return string
 	 */
@@ -211,7 +215,7 @@ class AL_Table extends \WP_Posts_List_Table {
 	 * @return string HTML for checkbox
 	 */
 	public function column_cb( $item ) {
-		return '<input type="checkbox" class="article-status" name="article-status[]" value="' . ( isset( $item->ID ) ? absint( $item->ID ) : '' ) . '" />';
+		return '<input type="checkbox" class="article-status" name="article-status[]" value="' . absint( $item->ID ) . '" />';
 	}
 
 	/**
@@ -275,6 +279,8 @@ class AL_Table extends \WP_Posts_List_Table {
 	/**
 	 * Display rows if there are items to show
 	 * Overrides parent method so there's no placeholder
+	 *
+	 * @return void
 	 */
 	public function display_rows_or_placeholder() {
 		if ( $this->has_items() ) {

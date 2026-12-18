@@ -11,22 +11,23 @@ namespace Eight_Day_Week\Core;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
  * Default setup routine
  *
  * @uses add_action()
  * @uses do_action()
+ * @return void
  */
 function setup() {
-	/**
-	 * A function that returns the fully qualified namespace of a given function.
-	 *
-	 * @param string $func The name of the function.
-	 * @return string The fully qualified namespace of the function.
-	 */
-	function ns( $func ) {
-		return __NAMESPACE__ . "\\$func";
-	}
-
 	add_action( 'init', ns( 'init' ) );
 	add_action( __NAMESPACE__ . '\init', ns( 'i18n' ) );
 
@@ -58,6 +59,8 @@ function init() {
 
 /**
  * Loads the internationalization (i18n) files
+ *
+ * @return void
  */
 function i18n() {
 	$locale = apply_filters( 'plugin_locale', get_locale(), 'eight-day-week-print-workflow' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter.
@@ -108,7 +111,8 @@ function create_nonce() {
 /**
  * Send a json success response + tacked on data
  *
- * @param array $data Data to send in the response.
+ * @param mixed $data Data to send in the response.
+ * @return never
  */
 function send_json_success( $data = array() ) {
 	wp_send_json_success( apply_filters( 'pp-ajax-data', $data ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public filter.
@@ -117,7 +121,8 @@ function send_json_success( $data = array() ) {
 /**
  * Send a json error response + tacked on data
  *
- * @param array $data Data to send in the response.
+ * @param mixed $data Data to send in the response.
+ * @return never
  */
 function send_json_error( $data = array() ) {
 	wp_send_json_error( apply_filters( 'pp-ajax-data', $data ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public filter.
@@ -127,9 +132,9 @@ function send_json_error( $data = array() ) {
  * Tacks a nonce onto designated data,
  * and converts a string response to a sanitized message in an array
  *
- * @param array|object $data Data to combine.
+ * @param array<string, mixed>|object $data Data to combine.
  *
- * @return array Data + nonce
+ * @return array<string, mixed> Data + nonce
  */
 function tack_on_ajax_response( $data = array() ) {
 	$data = ( is_array( $data ) || is_object( $data ) ? $data : array( 'message' => $data ) );
@@ -154,8 +159,8 @@ function tack_on_ajax_response( $data = array() ) {
 /**
  * Checks the AJAX referer.
  *
- * @param bool $query_arg The query argument.
- * @param bool $kill Whether to die if the referer check fails.
+ * @param string|false $query_arg The query argument.
+ * @param bool         $kill Whether to die if the referer check fails.
  * @return false|int False if the nonce is invalid, 1 or 2 if it is valid.
  */
 function check_ajax_referer( $query_arg = false, $kill = true ) {
@@ -169,6 +174,7 @@ function check_ajax_referer( $query_arg = false, $kill = true ) {
  * @param string|false $action The action string or false if not provided. If false, the action is obtained from $_POST['action'].
  * @param string|false $query_arg The query argument string or false if not provided.
  * @param bool         $kill Whether to die if the referer check fails.
+ * @return void
  */
 function check_elevated_ajax_referer( $action = false, $query_arg = false, $kill = true ) {
 	check_ajax_referer( $query_arg, $kill );

@@ -13,6 +13,26 @@ use Eight_Day_Week\Taxonomies as Tax;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
+ * Add an action hook and associate it with a callback function.
+ *
+ * @param string $func The name of the action hook to add.
+ * @return void
+ */
+function a( $func ) {
+	add_action( $func, ns( $func ) );
+}
+
+/**
  * Default setup routine
  *
  * @uses add_action
@@ -23,25 +43,6 @@ function setup() {
 	add_action(
 		'Eight_Day_Week\Core\plugin_init',
 		function () {
-			/**
-			 * A function that returns the fully qualified namespace of a given function.
-			 *
-			 * @param string $func The name of the function.
-			 * @return string The fully qualified namespace of the function.
-			 */
-			function ns( $func ) {
-				return __NAMESPACE__ . "\\$func";
-			}
-
-			/**
-			 * Add an action hook and associate it with a callback function.
-			 *
-			 * @param string $func The name of the action hook to add.
-			 */
-			function a( $func ) {
-				add_action( $func, ns( $func ) );
-			}
-
 			register_taxonomy();
 			add_action(
 				'add_meta_boxes',
@@ -107,6 +108,8 @@ function register_taxonomy() {
 
 /**
  * Outputs a select to filter the print issue rubric by issue status
+ *
+ * @return void
  */
 function add_issue_status_filters() {
 	global $typenow;
@@ -143,6 +146,8 @@ function add_issue_status_filters() {
 
 /**
  * Adds the Issue Status submenu to the parent print issue menu
+ *
+ * @return void
  */
 function admin_menu() {
 	add_submenu_page( EDW_ADMIN_MENU_SLUG, __( 'Issue Statuses', 'eight-day-week-print-workflow' ), __( 'Issue Statuses', 'eight-day-week-print-workflow' ), 'manage_print-issue', 'edit-tags.php?taxonomy=print_issue_status&amp;post_type=' . EDW_PRINT_ISSUE_CPT );
@@ -151,9 +156,9 @@ function admin_menu() {
 /**
  * Add Issue Status to print issue table columns
  *
- * @param array $columns Incoming print issue table columns.
+ * @param array<string, string> $columns Incoming print issue table columns.
  *
- * @return array Modified columns
+ * @return array<string, string> Modified columns
  */
 function filter_pi_columns_issue_status( $columns ) {
 

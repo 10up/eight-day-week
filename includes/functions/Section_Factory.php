@@ -61,6 +61,8 @@ class Section_Factory {
 
 	/**
 	 * Creates an AJAX request handler for creating a section.
+	 *
+	 * @return void
 	 */
 	public static function create_ajax() {
 
@@ -101,6 +103,7 @@ class Section_Factory {
 	 * Handles an ajax request to update a section's title
 	 *
 	 * @todo refactor to use exceptions and one json response vs pepper-style
+	 * @return void
 	 */
 	public static function update_title_ajax() {
 
@@ -133,6 +136,7 @@ class Section_Factory {
 	 *
 	 * @param string $title The new title.
 	 * @param int    $id The section ID.
+	 * @return void
 	 */
 	public static function update_title( $title, $id ) {
 		$section = new Section( $id );

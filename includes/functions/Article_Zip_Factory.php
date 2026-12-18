@@ -53,23 +53,23 @@ class Article_Zip_Factory {
 	/**
 	 * Files for articles
 	 *
-	 * @var File[] Files for all articles
+	 * @var array<int, File[]> Files for all articles, keyed by article ID
 	 */
 	public $files;
 
 	/**
 	 * Image for articles
 	 *
-	 * @var array Images for all articles
+	 * @var array<int, array<string, string>> Images for all articles
 	 */
 	public $images;
 
 	/**
 	 * Sets up object properties
 	 *
-	 * @param array  $ids Array of post IDs.
-	 * @param int    $print_issue_id ID of parent print issue.
-	 * @param string $print_issue_title Title of parent print issue (to avoid lookup).
+	 * @param array<int|string> $ids Post IDs (numeric strings from the request).
+	 * @param int               $print_issue_id ID of parent print issue.
+	 * @param string            $print_issue_title Title of parent print issue (to avoid lookup).
 	 *
 	 * @throws \Exception Various points of failure in constructing the factory.
 	 */
@@ -131,7 +131,7 @@ class Article_Zip_Factory {
 	 * Provides a filter so that 3rd parties can hook in
 	 * and determine what files to export vs the standard XML.
 	 *
-	 * @return array File[] Set of export files
+	 * @return array<int, File[]> Export files, keyed by article ID
 	 */
 	public function build_file_sets() {
 
@@ -159,7 +159,7 @@ class Article_Zip_Factory {
 	 * Retrieve an XML file for the given article.
 	 *
 	 * @param mixed $article The article to retrieve the XML file for.
-	 * @return array An array containing the XML file.
+	 * @return File[] An array containing the XML file.
 	 */
 	public function get_xml_file( $article ) {
 		$xml = $this->get_xml( $article );
@@ -204,7 +204,7 @@ class Article_Zip_Factory {
 	/**
 	 * Gets a set of files for the current set of articles
 	 *
-	 * @return File[] Set of files
+	 * @return array<int, File[]> Export files, keyed by article ID
 	 */
 	public function get_file_sets() {
 		if ( $this->files ) {
@@ -217,6 +217,8 @@ class Article_Zip_Factory {
 
 	/**
 	 * Generates a zip file containing the output of the function.
+	 *
+	 * @return void
 	 */
 	public function output_zip() {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -236,7 +238,7 @@ class Article_Zip_Factory {
 		if ( file_exists( $tmp_zip_file ) ) {
 			wp_delete_file( $tmp_zip_file );
 		}
-		$zip = new \ZipArchive( $this->print_issue_title );
+		$zip = new \ZipArchive();
 		$zip->open( $tmp_zip_file, \ZipArchive::CREATE | \ZipArchive::OVERWRITE );
 
 		$file_sets = $this->get_file_sets();

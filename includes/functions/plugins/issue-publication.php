@@ -13,23 +13,25 @@ use Eight_Day_Week\Taxonomies as Tax;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
  * Sets up the issue publication functionality
+ *
+ * @return void
  */
 function setup() {
 
 	add_action(
 		'Eight_Day_Week\Core\plugin_init',
 		function () {
-			/**
-			 * A function that returns the fully qualified namespace of a given function.
-			 *
-			 * @param string $func The name of the function.
-			 * @return string The fully qualified namespace of the function.
-			 */
-			function ns( $func ) {
-				return __NAMESPACE__ . "\\$func";
-			}
-
 			register_taxonomy();
 			add_action(
 				'add_meta_boxes',
@@ -45,6 +47,8 @@ function setup() {
 
 /**
  * Adds the Issue Publication submenu to the parent print issue menu
+ *
+ * @return void
  */
 function admin_menu() {
 	add_submenu_page( EDW_ADMIN_MENU_SLUG, 'Publications', 'Publications', 'manage_print-issue', 'edit-tags.php?taxonomy=print_issue_publication&amp;post_type=' . EDW_PRINT_ISSUE_CPT );

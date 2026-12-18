@@ -11,23 +11,25 @@ namespace Eight_Day_Week\Plugins\Article_Count;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
  * Default setup routine
+ *
+ * @return void
  */
 function setup() {
 
 	add_action(
 		'Eight_Day_Week\Core\plugin_init',
 		function () {
-			/**
-			 * A function that returns the fully qualified namespace of a given function.
-			 *
-			 * @param string $func The name of the function.
-			 * @return string The fully qualified namespace of the function.
-			 */
-			function ns( $func ) {
-				return __NAMESPACE__ . "\\$func";
-			}
-
 			add_filter( 'manage_edit-' . EDW_PRINT_ISSUE_CPT . '_columns', ns( 'print_issue_cpt_columns' ) );
 			add_action( 'manage_' . EDW_PRINT_ISSUE_CPT . '_posts_custom_column', ns( 'populate_print_issue_cpt_columns' ), 10, 2 );
 			add_action( 'save_print_issue', ns( 'bust_num_articles_cache' ) );
@@ -38,9 +40,9 @@ function setup() {
 /**
  * Adds the Article Count column to the print issue rubric
  *
- * @param array $custom Existing columns.
+ * @param array<string, string> $custom Existing columns.
  *
- * @return array modified columns
+ * @return array<string, string> modified columns
  */
 function print_issue_cpt_columns( $custom ) {
 	$custom['num_articles'] = __( '# of Articles', 'eight-day-week-print-workflow' );
@@ -55,6 +57,7 @@ function print_issue_cpt_columns( $custom ) {
  *
  * @param string $colname The name of the current column.
  * @param int    $post_id The ID of the current post.
+ * @return void
  */
 function populate_print_issue_cpt_columns( $colname, $post_id ) {
 	if ( 'num_articles' === $colname ) {
@@ -93,7 +96,7 @@ function get_num_articles( $post_id ) {
 
 	if ( count( $sections ) > 0 ) {
 		foreach ( $sections as $section_id ) {
-			$articles = get_post_meta( $section_id, 'articles', true );
+			$articles = get_post_meta( absint( $section_id ), 'articles', true );
 			if ( $articles ) {
 				$article_list                 = explode( ',', $articles );
 				$article_count[ $section_id ] = count( $article_list );
@@ -121,6 +124,7 @@ function get_num_articles_cache_key( $post_id ) {
  * Clears the article count cache when a print issue is saved
  *
  * @param int $post_id The post ID being saved.
+ * @return void
  */
 function bust_num_articles_cache( $post_id ) {
 	wp_cache_delete( get_num_articles_cache_key( $post_id ) );

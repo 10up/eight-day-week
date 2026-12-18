@@ -21,31 +21,33 @@ defined( 'ABSPATH' ) || exit;
 	 */
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
+ * Add an action hook and associate it with a callback function.
+ *
+ * @param string $func The name of the action hook to add.
+ * @return void
+ */
+function a( $func ) {
+	add_action( $func, ns( $func ) );
+}
+
+/**
  * Default setup routine
  *
  * @uses add_action()
  * @uses do_action()
+ * @return void
  */
 function setup() {
-	/**
-	 * A function that returns the fully qualified namespace of a given function.
-	 *
-	 * @param string $func The name of the function.
-	 * @return string The fully qualified namespace of the function.
-	 */
-	function ns( $func ) {
-		return __NAMESPACE__ . "\\$func";
-	}
-
-	/**
-	 * Add an action hook and associate it with a callback function.
-	 *
-	 * @param string $func The name of the action hook to add.
-	 */
-	function a( $func ) {
-		add_action( $func, ns( $func ) );
-	}
-
 	add_action( 'Eight_Day_Week\Core\init', ns( 'register_post_type' ) );
 
 	a( 'edit_form_after_title' );
@@ -66,6 +68,8 @@ function setup() {
 
 /**
  * Register section post type
+ *
+ * @return void
  */
 function register_post_type() {
 
@@ -86,6 +90,7 @@ function register_post_type() {
  * 3. An action with which other parts can hook to output
  *
  * @param object $post The post object.
+ * @return void
  */
 function edit_form_after_title( $post ) {
 	if ( EDW_PRINT_ISSUE_CPT !== $post->post_type ) {
@@ -105,6 +110,7 @@ function edit_form_after_title( $post ) {
  * @uses add_meta_box
  *
  * @param \WP_Post $post Current post.
+ * @return void
  */
 function add_sections_meta_box( $post ) {
 	$sections = explode( ',', get_sections( $post->ID ) );
@@ -154,6 +160,7 @@ function add_sections_meta_box( $post ) {
  *
  * @param mixed $post The post.
  * @param mixed $args Metabox arguments.
+ * @return void
  */
 function sections_meta_box( $post, $args ) {
 	$section_id = $args['args']['section_id'];
@@ -207,6 +214,7 @@ function get_sections( $post_id ) {
  * @todo Consider how to better save sections to print issues, or perhaps even do away with the p2p2p (print issue -> section -> post) relationship
  *
  * @param \WP_Post $post The current post.
+ * @return void
  */
 function add_section_output( $post ) {
 	if (
@@ -251,6 +259,7 @@ function add_section_output( $post ) {
  * @todo Otherwise, if one adds a section and leaves the post without saving it, orphaned sections pollute the DB, which ain't good.
  *
  * @param int $post_id The print issue post ID.
+ * @return void
  */
 function update_print_issue_sections( $post_id ) {
 
@@ -286,6 +295,7 @@ function update_print_issue_sections( $post_id ) {
  *
  * @param string $section_ids Comma separated section IDs.
  * @param int    $print_issue_id The Print Issue post ID.
+ * @return void
  */
 function set_print_issue_sections( $section_ids, $print_issue_id ) {
 
@@ -311,6 +321,8 @@ function set_print_issue_sections( $section_ids, $print_issue_id ) {
  * By default, metabox order is stored per user, per "$page"
  * We want per post, and not per user.
  * This stores the metabox in post meta instead, allowing cross-user order storage
+ *
+ * @return void
  */
 function save_metabox_order() {
 	check_ajax_referer( 'meta-box-order' );
@@ -356,7 +368,7 @@ function save_metabox_order() {
 	}
 
 	$parts   = explode( '-', $template );
-	$post_id = end( $parts );
+	$post_id = absint( end( $parts ) );
 
 	$post = get_post( $post_id );
 
@@ -389,6 +401,8 @@ function get_section_order( $result ) {
 
 /**
  * Outputs a Save button
+ *
+ * @return void
  */
 function section_save_button() {
 	if ( Print_Issue\is_read_only_view() || ! User\current_user_can_edit_print_issue() ) {
