@@ -47,18 +47,6 @@ define( 'EDW_URL', Eight_Day_Week\plugins_url( __FILE__ ) );
 define( 'EDW_PATH', __DIR__ . '/' );
 define( 'EDW_INC', EDW_PATH . 'includes/' );
 
-// Allow override from wp-config (et al).
-if ( ! defined( 'EDW_PRODUCTION' ) ) {
-
-	// If on VIP, let VIP define production state.
-	if ( defined( 'WPCOM_IS_VIP_ENV' ) ) {
-		define( 'EDW_PRODUCTION', WPCOM_IS_VIP_ENV );
-	} else {
-		// Otherwise, assume production.
-		define( 'EDW_PRODUCTION', true );
-	}
-}
-
 // More specific constants, used throughout.
 define( 'EDW_PRINT_ISSUE_CPT', 'print-issue' );
 define( 'EDW_ADMIN_MENU_SLUG', 'edit.php?post_type=' . EDW_PRINT_ISSUE_CPT );
