@@ -110,23 +110,24 @@ class AL_Table extends \WP_Posts_List_Table {
 		$sortable              = array();
 		$this->_column_headers = array( $columns, $hidden, $sortable );
 		foreach ( $this->article_ids as $id ) {
-			$post = get_post( $id );
-
-			$post_img_num   = 0;
-			$gallery_images = get_post_galleries( $post, true );
-			if ( ! empty( $gallery_images ) ) {
-				foreach ( $gallery_images as $single ) {
-					$post->post_content .= $single;
-				}
-			}
-			$post_img_num = (int) preg_match_all( '/<img[^>]*>/', $post->post_content, $matches );
-			if ( has_post_thumbnail( $post->ID ) ) {
-				++$post_img_num;
-			}
-			$post->post_img_num = $post_img_num;
-
-			$this->items[] = $post;
+			$this->items[] = get_post( $id );
 		}
+	}
+
+	/**
+	 * Counts the images in an article: its content, its galleries and its featured image.
+	 *
+	 * @param \WP_Post $item The current post.
+	 *
+	 * @return int Number of images
+	 */
+	public function column_post_img_num( $item ) {
+		$content = $item->post_content . implode( '', get_post_galleries( $item, true ) );
+		$count   = (int) preg_match_all( '/<img[^>]*>/', $content );
+		if ( has_post_thumbnail( $item->ID ) ) {
+			++$count;
+		}
+		return $count;
 	}
 
 	/**
