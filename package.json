@@ -15,31 +15,15 @@
     "url": ""
   },
   "devDependencies": {
-    "@lodder/grunt-postcss": "^3.1.1",
     "@playwright/test": "1.65.1",
     "@wordpress/e2e-test-utils-playwright": "3.3.0",
     "@wordpress/env": "12.2.0",
-    "autoprefixer": "^10.5.0",
-    "grunt": "^1.6.3",
-    "grunt-contrib-clean": "^2.0.1",
-    "grunt-contrib-compress": "^2.0.0",
-    "grunt-contrib-concat": "^2.1.0",
-    "grunt-contrib-copy": "^1.0.0",
-    "grunt-contrib-cssmin": "^5.0.0",
-    "grunt-contrib-jshint": "^3.2.0",
-    "grunt-contrib-qunit": "^11.0.0",
-    "grunt-contrib-uglify": "^5.2.2",
-    "grunt-contrib-watch": "^1.1.0",
-    "grunt-sass": "^4.1.0",
-    "grunt-wp-readme-to-markdown": "^2.1.0",
-    "load-grunt-tasks": "^5.1.0",
-    "qunit": "^2.25.0",
-    "sass": "^1.99.0"
+    "@wordpress/scripts": "38.0.1"
   },
   "keywords": [],
   "scripts": {
-    "build": "grunt build",
-    "start": "grunt watch",
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
     "wp-env": "wp-env",
     "wp-env:test": "wp-env --config=.wp-env.test.json",
     "test:php": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/eight-day-week vendor/bin/phpunit -c phpunit.xml.dist",
@@ -47,11 +31,6 @@
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "test:e2e:debug": "playwright test --config tests/e2e/playwright.config.ts --ui"
   },
-  "browserslist": [
-    "last 1 version",
-    "> 1%",
-    "ie 8"
-  ],
   "engines": {
     "node": ">=26"
   }

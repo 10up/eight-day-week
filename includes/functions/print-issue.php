@@ -187,17 +187,25 @@ function admin_enqueue_scripts( $hook ) {
 
 	if ( ( 'post.php' === $hook || 'post-new.php' === $hook ) && EDW_PRINT_ISSUE_CPT === get_post_type() ) {
 
-		wp_enqueue_style( 'edw-admin', \Eight_Day_Week\Core\get_asset_url( 'style', 'css' ), array(), EDW_VERSION );
+		// Built by wp-scripts (npm run build) from assets/js/src/scripts.js and the SCSS it imports.
+		$asset = require EDW_PATH . 'build/scripts.asset.php';
+
+		wp_enqueue_style( 'edw-admin', EDW_URL . 'build/scripts.css', array(), $asset['version'] );
+		wp_style_add_data( 'edw-admin', 'rtl', 'replace' );
 
 		wp_register_script(
 			'edw-admin',
-			\Eight_Day_Week\Core\get_asset_url( 'scripts', 'js' ),
-			array(
-				'jquery',
-				'wp-util',
-				'jquery-ui-autocomplete',
+			EDW_URL . 'build/scripts.js',
+			array_merge(
+				$asset['dependencies'],
+				// The script uses these as globals, so the asset file doesn't list them.
+				array(
+					'jquery',
+					'wp-util',
+					'jquery-ui-autocomplete',
+				)
 			),
-			EDW_VERSION,
+			$asset['version'],
 			true
 		);
 

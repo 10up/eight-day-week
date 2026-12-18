@@ -6,6 +6,8 @@
  * Licensed under the GPLv2+ license.
  */
 /* global EDW_Vars */
+import '../../css/sass/admin.scss';
+
 (function (window, $) {
 	'use strict';
 
@@ -980,4 +982,4 @@
 	Article_Export_Manager.init();
 
 
-})(this, jQuery);
+})(window, jQuery);

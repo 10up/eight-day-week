@@ -186,35 +186,6 @@ function check_elevated_ajax_referer( $action = false, $query_arg = false, $kill
 }
 
 /**
- * Gets a URL depending on environment
- *
- * @param string $file_name The name of the file to return.
- * @param string $js_or_css Whether retrieving JS or CSS.
- *
- * @return string The final URL
- */
-function get_asset_url( $file_name, $js_or_css ) {
-	$url = EDW_URL . 'assets/';
-
-	if ( 'js' === $js_or_css ) {
-		$url .= 'js/';
-		$url .= EDW_PRODUCTION ? '' : 'src/';
-		$ext  = '.js';
-	} else {
-		$url .= 'css/';
-		$ext  = '.css';
-	}
-
-	$url .= $file_name;
-
-	$url .= EDW_PRODUCTION ? '.min' : '';
-
-	$url .= $ext;
-
-	return esc_url( $url );
-}
-
-/**
  * Gets the timezone stored in the DB, or a default
  *
  * Accounts for storage of GMT offset vs Timezone
