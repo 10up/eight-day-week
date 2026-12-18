@@ -109,7 +109,29 @@
 		<properties>
 			<property name="prefixes" type="array">
 				<element value="Eight_Day_Week" /><!-- Namespace -->
-				<element value="edw" /><!-- Constant, function, hook and variable prefix -->
+				<element value="edw_" /><!-- Constant, function, hook and variable prefix (WPCS needs 4+ characters) -->
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Public hooks are named after their namespace (Eight_Day_Week\Core\init) or use hyphens (pp-ajax-data). -->
+	<rule ref="WordPress.NamingConventions.ValidHookName">
+		<properties>
+			<property name="additionalWordDelimiters" value="\-" />
+		</properties>
+	</rule>
+	<!-- Hooks are named __NAMESPACE__ . '\name', which PHPCS can't resolve; the namespace is the prefix. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound">
+		<severity>0</severity>
+	</rule>
+
+	<!-- The print issue capabilities (User_Roles\get_editor_caps()) that the plugin checks by name. -->
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="manage_print-issue" />
+				<element value="publish_print-issues" />
+				<element value="read_print-issue" />
 			</property>
 		</properties>
 	</rule>

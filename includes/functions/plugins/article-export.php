@@ -84,6 +84,7 @@ function export_articles() {
 	Core\check_ajax_referer();
 
 	// A user needs this capability to access the export buttons.
+	// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The print issue post type's edit_posts capability.
 	if ( ! current_user_can( get_post_type_object( EDW_PRINT_ISSUE_CPT )->cap->edit_posts ) ) {
 		wp_die( -1, 403 );
 	}

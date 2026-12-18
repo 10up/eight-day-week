@@ -47,7 +47,7 @@ function setup() {
  * Adds the Issue Publication submenu to the parent print issue menu
  */
 function admin_menu() {
-	add_submenu_page( EDW_ADMIN_MENU_SLUG, 'Publications', 'Publications', 'manage_' . EDW_PRINT_ISSUE_CPT, 'edit-tags.php?taxonomy=print_issue_publication&amp;post_type=' . EDW_PRINT_ISSUE_CPT );
+	add_submenu_page( EDW_ADMIN_MENU_SLUG, 'Publications', 'Publications', 'manage_print-issue', 'edit-tags.php?taxonomy=print_issue_publication&amp;post_type=' . EDW_PRINT_ISSUE_CPT );
 }
 
 /**

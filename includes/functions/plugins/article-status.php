@@ -106,7 +106,7 @@ function admin_menu() {
 		EDW_ADMIN_MENU_SLUG,
 		__( 'Article Statuses', 'eight-day-week-print-workflow' ),
 		__( 'Article Statuses', 'eight-day-week-print-workflow' ),
-		'manage_' . EDW_PRINT_ISSUE_CPT,
+		'manage_print-issue',
 		'edit-tags.php?taxonomy=' . EDW_ARTICLE_STATUS_TAX . '&amp;post_type=print-issue'
 	);
 }

@@ -145,7 +145,7 @@ function add_issue_status_filters() {
  * Adds the Issue Status submenu to the parent print issue menu
  */
 function admin_menu() {
-	add_submenu_page( EDW_ADMIN_MENU_SLUG, __( 'Issue Statuses', 'eight-day-week-print-workflow' ), __( 'Issue Statuses', 'eight-day-week-print-workflow' ), 'manage_' . EDW_PRINT_ISSUE_CPT, 'edit-tags.php?taxonomy=print_issue_status&amp;post_type=' . EDW_PRINT_ISSUE_CPT );
+	add_submenu_page( EDW_ADMIN_MENU_SLUG, __( 'Issue Statuses', 'eight-day-week-print-workflow' ), __( 'Issue Statuses', 'eight-day-week-print-workflow' ), 'manage_print-issue', 'edit-tags.php?taxonomy=print_issue_status&amp;post_type=' . EDW_PRINT_ISSUE_CPT );
 }
 
 /**

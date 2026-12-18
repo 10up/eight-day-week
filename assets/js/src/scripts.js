@@ -5,27 +5,27 @@
  * Copyright (c) 2015 10up, Josh Levinson, Brent Schultz
  * Licensed under the GPLv2+ license.
  */
-/* global EDW_Vars */
+/* global jQuery, postboxes */
 import '../../css/sass/admin.scss';
 
 ( function ( window, $ ) {
 	'use strict';
 
-	const PP_Ajax = {
+	const PPAjax = {
 		_data: {
-			_ajax_nonce: EDW_Vars.nonce,
+			_ajax_nonce: window.EDW_Vars.nonce,
 		},
 
 		_send: wp.ajax.send,
 		_post: wp.ajax.post,
 
-		post( action, data, $input, button_selector ) {
+		post( action, data, $input, buttonSelector ) {
 			//merge the object default data
 			$.extend( data, this._data );
 
 			const promise = this._post( action, data );
 
-			this.locker( promise, $input, button_selector );
+			this.locker( promise, $input, buttonSelector );
 
 			//assign a new nonce
 			this.suhcurity( promise );
@@ -33,10 +33,10 @@ import '../../css/sass/admin.scss';
 			return promise;
 		},
 
-		locker( promise, $input, button_selector ) {
-			PP_Utils.lock_input( $input, button_selector );
+		locker( promise, $input, buttonSelector ) {
+			PPUtils.lock_input( $input, buttonSelector );
 			promise.always( function () {
-				PP_Utils.release_input( $input, button_selector );
+				PPUtils.release_input( $input, buttonSelector );
 			} );
 		},
 
@@ -49,18 +49,18 @@ import '../../css/sass/admin.scss';
 				) {
 					ppa.set_nonce( data._ajax_nonce );
 				} else {
-					PP_Utils.flash_error(
+					PPUtils.flash_error(
 						'Whoops! Looks like this page has been sitting for a while. Try refreshing!'
 					);
 				}
 			} );
 		},
 
-		set_nonce( new_nonce ) {
-			this._data._ajax_nonce = new_nonce;
+		set_nonce( newNonce ) {
+			this._data._ajax_nonce = newNonce;
 		},
 
-		send_get( action, data, $input, button_selector ) {
+		send_get( action, data, $input, buttonSelector ) {
 			//merge the object default data
 			$.extend( data, this._data );
 
@@ -69,7 +69,7 @@ import '../../css/sass/admin.scss';
 				data,
 			};
 			const promise = this._send( action, options );
-			this.locker( promise, $input, button_selector );
+			this.locker( promise, $input, buttonSelector );
 
 			//assign a new nonce
 			this.suhcurity( promise );
@@ -78,8 +78,7 @@ import '../../css/sass/admin.scss';
 		},
 	};
 
-	var PP_Utils;
-	PP_Utils = {
+	const PPUtils = {
 		$error_msg: $( '#pi-section-error' ),
 
 		//this is cached + used externally in other objects
@@ -89,7 +88,7 @@ import '../../css/sass/admin.scss';
 		$postbox_wrap: $( '#postbox-container-2' ),
 
 		add_progress_indicator( $after ) {
-			$after.after( EDW_Vars.progress_img );
+			$after.after( window.EDW_Vars.progress_img );
 		},
 
 		remove_progress_indicator() {
@@ -144,11 +143,11 @@ import '../../css/sass/admin.scss';
 			if ( inputs.input ) {
 				inputs.input.attr( 'disabled', 'disabled' );
 				inputs.input.addClass( 'locked' );
-				PP_Utils.add_progress_indicator( inputs.input );
+				PPUtils.add_progress_indicator( inputs.input );
 			}
 
 			if ( ! inputs.input && inputs.button ) {
-				PP_Utils.add_progress_indicator( inputs.button );
+				PPUtils.add_progress_indicator( inputs.button );
 			}
 		},
 
@@ -156,13 +155,13 @@ import '../../css/sass/admin.scss';
 			const inputs = this.get_inputs( $input, button );
 
 			if ( inputs.input ) {
-				PP_Utils.remove_progress_indicator( inputs.input );
+				PPUtils.remove_progress_indicator( inputs.input );
 				inputs.input.removeAttr( 'disabled' );
 				inputs.input.removeClass( 'locked' );
 			}
 
 			if ( ! inputs.input && inputs.button ) {
-				PP_Utils.remove_progress_indicator( inputs.button );
+				PPUtils.remove_progress_indicator( inputs.button );
 			}
 
 			if ( inputs.button ) {
@@ -181,8 +180,8 @@ import '../../css/sass/admin.scss';
 		 * And maps it to a mocked click on an adjacent button,
 		 * if one exists in the DOM.
 		 *
-		 * @param  e
-		 * @return {boolean}
+		 * @param {KeyboardEvent} e The keypress event.
+		 * @return {boolean|undefined} False to stop the event after an enter keypress.
 		 */
 		submit_to_buttons( e ) {
 			if ( 13 === e.which ) {
@@ -195,15 +194,14 @@ import '../../css/sass/admin.scss';
 			}
 		},
 
-		flash_error( error_msg ) {
-			this.$error_msg.text( error_msg );
+		flash_error( errorMsg ) {
+			this.$error_msg.text( errorMsg );
 			this.$error_msg.show().delay( 4500 ).fadeOut();
 		},
 	};
-	PP_Utils.handlers();
+	PPUtils.handlers();
 
-	let Section_Manager;
-	Section_Manager = {
+	const SectionManager = {
 		//cash
 		$section_ids: $( '#pi-section-ids' ),
 		$titles: $( '[id^="pi-sections-box"].postbox .hndle span' ),
@@ -226,7 +224,7 @@ import '../../css/sass/admin.scss';
 
 			//sortable hijacks clicks, this "cancels" that
 			//so contenteditable works
-			PP_Utils.$metabox_wrap.sortable( {
+			PPUtils.$metabox_wrap.sortable( {
 				cancel: ':input,button,[contenteditable]',
 			} );
 
@@ -254,13 +252,13 @@ import '../../css/sass/admin.scss';
 				call();
 			} );
 
-			PP_Utils.$metabox_wrap.on(
+			PPUtils.$metabox_wrap.on(
 				'click',
 				'.postbox.js .handlediv',
 				this.toggle_handler
 			);
 
-			PP_Utils.$metabox_wrap.on(
+			PPUtils.$metabox_wrap.on(
 				'blur',
 				'.postbox .hndle span',
 				function () {
@@ -273,13 +271,13 @@ import '../../css/sass/admin.scss';
 				}
 			);
 
-			PP_Utils.$metabox_wrap.on(
+			PPUtils.$metabox_wrap.on(
 				'keypress',
 				'.postbox .hndle span',
 				sm.map_enter_to_blur
 			);
 
-			PP_Utils.$metabox_wrap.on(
+			PPUtils.$metabox_wrap.on(
 				'click',
 				'.pi-section-delete a',
 				function ( e ) {
@@ -291,7 +289,7 @@ import '../../css/sass/admin.scss';
 		},
 
 		destroy_sortable() {
-			PP_Utils.$metabox_wrap.sortable( 'destroy' );
+			PPUtils.$metabox_wrap.sortable( 'destroy' );
 		},
 
 		set_initial_title_data() {
@@ -299,10 +297,10 @@ import '../../css/sass/admin.scss';
 		},
 
 		check_title_change( $el ) {
-			const existing_title = this.get_existing_title( $el );
-			const new_title = this.get_new_title( $el );
-			if ( existing_title !== new_title ) {
-				this.title_changed( $el, new_title );
+			const existingTitle = this.get_existing_title( $el );
+			const newTitle = this.get_new_title( $el );
+			if ( existingTitle !== newTitle ) {
+				this.title_changed( $el, newTitle );
 			}
 		},
 
@@ -310,8 +308,7 @@ import '../../css/sass/admin.scss';
 		 * Make an enter keypress in a section name
 		 * Behave as though it were a "tab" out (blur/focusout)
 		 *
-		 * @param event  The keypress event
-		 * @param $title The title in which the keypress occurred
+		 * @param {KeyboardEvent} event The keypress event.
 		 */
 		map_enter_to_blur( event ) {
 			if ( 13 === event.which ) {
@@ -324,11 +321,11 @@ import '../../css/sass/admin.scss';
 		title_changed( $el, title ) {
 			const sm = this;
 			// fire off server call
-			const post_id = $el
+			const postId = $el
 				.parents( '.postbox' )
 				.find( '.section_id' )
 				.val();
-			const promise = this.save_section_title( title, post_id, $el );
+			const promise = this.save_section_title( title, postId, $el );
 
 			//lock title while server call is being made
 			this.set_title_lock( $el );
@@ -336,9 +333,9 @@ import '../../css/sass/admin.scss';
 			promise.fail( function ( data ) {
 				const call = $.proxy( sm.reset_title, sm, $el );
 				call();
-				PP_Utils.flash_error( data.message );
+				PPUtils.flash_error( data.message );
 			} );
-			promise.done( function ( data ) {
+			promise.done( function () {
 				// update data attr
 				const call = $.proxy( sm.set_title_data, sm, $el );
 				call();
@@ -361,12 +358,12 @@ import '../../css/sass/admin.scss';
 			$el.text( $el.data( 'title' ) );
 		},
 
-		save_section_title( title, post_id, $input, button ) {
-			return PP_Ajax.post(
+		save_section_title( title, postId, $input, button ) {
+			return PPAjax.post(
 				'pp-update-section-title',
 				{
 					title,
-					post_id,
+					post_id: postId,
 				},
 				$input,
 				button
@@ -394,12 +391,12 @@ import '../../css/sass/admin.scss';
 				return;
 			}
 			const $section = $el.parents( '.postbox' );
-			const section_id = $section.find( '.section_id' ).val();
-			const section_ids = this.$section_ids.val().split( ',' );
-			const index = section_ids.indexOf( section_id );
+			const sectionId = $section.find( '.section_id' ).val();
+			const sectionIds = this.$section_ids.val().split( ',' );
+			const index = sectionIds.indexOf( sectionId );
 			if ( index > -1 ) {
-				section_ids.splice( index, 1 );
-				this.$section_ids.val( section_ids.join( ',' ) );
+				sectionIds.splice( index, 1 );
+				this.$section_ids.val( sectionIds.join( ',' ) );
 			}
 			$section.remove();
 		},
@@ -412,26 +409,23 @@ import '../../css/sass/admin.scss';
 				return this.flash_error( 'Please enter a section name.' );
 			}
 
-			const section_promise = sm.create_section(
+			const sectionPromise = sm.create_section(
 				name,
 				this.$pi_section_name
 			);
 
-			section_promise.fail( function ( data ) {
-				PP_Utils.flash_error( data.message );
+			sectionPromise.fail( function ( data ) {
+				PPUtils.flash_error( data.message );
 			} );
 
-			section_promise.done( function ( data ) {
-				const $new_section = sm.$insert_section(
-					name,
-					data.section_id
-				);
+			sectionPromise.done( function ( data ) {
+				const $newSection = sm.$insert_section( name, data.section_id );
 				sm.clear_add_input();
 				sm.toggle_section_add_inputs();
 				sm.save_metabox_order();
-				PP_Utils.$postbox_wrap.trigger(
+				PPUtils.$postbox_wrap.trigger(
 					'pp-section-added',
-					$new_section,
+					$newSection,
 					data.section_id
 				);
 			} );
@@ -450,7 +444,7 @@ import '../../css/sass/admin.scss';
 
 		create_section( name, $input, button ) {
 			const that = this;
-			return PP_Ajax.post(
+			return PPAjax.post(
 				'pp-create-section',
 				{
 					name,
@@ -462,30 +456,30 @@ import '../../css/sass/admin.scss';
 		},
 
 		$insert_section( name, id ) {
-			const new_section = $( '[id^="pi-sections-template"].postbox' )
+			const newSection = $( '[id^="pi-sections-template"].postbox' )
 				.first()
 				.clone();
-			new_section.attr( 'id', 'pi-sections-box-' + id );
-			if ( new_section.find( '.hndle > span' ).length > 0 ) {
-				new_section
+			newSection.attr( 'id', 'pi-sections-box-' + id );
+			if ( newSection.find( '.hndle > span' ).length > 0 ) {
+				newSection
 					.find( '.hndle > span' )
 					.text( name )
 					.attr( 'contenteditable', 'true' );
 			} else {
-				new_section.find( '.hndle' ).text( name );
+				newSection.find( '.hndle' ).text( name );
 			}
-			new_section.addClass( 'js' );
-			new_section.removeClass( 'hide-if-js' );
-			new_section.find( '.section_id' ).val( id );
+			newSection.addClass( 'js' );
+			newSection.removeClass( 'hide-if-js' );
+			newSection.find( '.section_id' ).val( id );
 
 			//set article ids hidden input name
-			new_section
+			newSection
 				.find( '.pi-article-ids' )
 				.attr( 'name', 'pi-article-ids[' + id + ']' );
 
-			$( '#normal-sortables' ).append( new_section );
+			$( '#normal-sortables' ).append( newSection );
 			this.append_section_id( id );
-			return new_section;
+			return newSection;
 		},
 
 		append_section_id( id ) {
@@ -548,10 +542,9 @@ import '../../css/sass/admin.scss';
 		},
 	};
 
-	Section_Manager.init();
+	SectionManager.init();
 
-	let Article_Manager;
-	Article_Manager = {
+	const ArticleManager = {
 		sortable_container: '#postbox-container-2',
 		$bulk_article_status_select: $( '#bulk-action-selector-top' ),
 		article_search_cache: {},
@@ -567,7 +560,7 @@ import '../../css/sass/admin.scss';
 
 		handlers() {
 			const am = this;
-			PP_Utils.$metabox_wrap.on(
+			PPUtils.$metabox_wrap.on(
 				'click',
 				'.pi-article-add',
 				function ( e ) {
@@ -580,7 +573,7 @@ import '../../css/sass/admin.scss';
 					call();
 				}
 			);
-			PP_Utils.$metabox_wrap.on(
+			PPUtils.$metabox_wrap.on(
 				'click',
 				'.pi-article-search',
 				function ( e ) {
@@ -593,7 +586,7 @@ import '../../css/sass/admin.scss';
 					call();
 				}
 			);
-			PP_Utils.$metabox_wrap.on(
+			PPUtils.$metabox_wrap.on(
 				'click',
 				'.pi-article-result-confirm',
 				function ( e ) {
@@ -603,7 +596,7 @@ import '../../css/sass/admin.scss';
 				}
 			);
 
-			PP_Utils.$metabox_wrap.on(
+			PPUtils.$metabox_wrap.on(
 				'click',
 				'.pi-article-remove',
 				function ( e ) {
@@ -632,13 +625,13 @@ import '../../css/sass/admin.scss';
 				call();
 			} );
 
-			PP_Utils.$postbox_wrap.on(
+			PPUtils.$postbox_wrap.on(
 				'pp-section-added',
-				function ( e, $new_section ) {
+				function ( e, $newSection ) {
 					const call = $.proxy(
 						am.refresh_autocomplete,
 						am,
-						$new_section
+						$newSection
 					);
 					call();
 				}
@@ -654,19 +647,18 @@ import '../../css/sass/admin.scss';
 			const am = this;
 			$( '.pi-article-title' ).autocomplete( {
 				source( request, response ) {
-					const ac = this;
 					const term = request.term;
 					if ( term in am.article_search_cache ) {
 						response( am.article_search_cache[ term ] );
 						return;
 					}
-					const articles_promise = am.get_articles( term );
-					articles_promise.done( function ( data ) {
+					const articlesPromise = am.get_articles( term );
+					articlesPromise.done( function ( data ) {
 						const articles = $.makeArray( data.articles );
 						am.article_search_cache[ term ] = articles;
 						response( articles );
 					} );
-					articles_promise.fail( function ( data ) {
+					articlesPromise.fail( function () {
 						response( [] );
 					} );
 				},
@@ -679,9 +671,9 @@ import '../../css/sass/admin.scss';
 			} );
 		},
 
-		refresh_autocomplete( $new_section ) {
+		refresh_autocomplete( $newSection ) {
 			$( '[id^="pi-sections-box"].postbox' )
-				.not( $new_section )
+				.not( $newSection )
 				.children( '.pi-article-title' )
 				.autocomplete( 'destroy' );
 			this.init_autocomplete();
@@ -721,17 +713,17 @@ import '../../css/sass/admin.scss';
 		update_sortable( event, ui ) {
 			const $article = ui.item;
 			const $section = $article.parents( '.postbox' );
-			const sorted_ids = $article
+			const sortedIds = $article
 				.siblings( 'tr' )
 				.addBack()
 				.map( function () {
 					return $( this ).data( 'article-id' );
 				} )
 				.get();
-			this.set_article_ids( $section, sorted_ids );
+			this.set_article_ids( $section, sortedIds );
 		},
 
-		refresh_sortable( $section ) {
+		refresh_sortable() {
 			const $container = $( this.sortable_container );
 			if ( typeof $container.sortable( 'instance' ) !== 'undefined' ) {
 				this.destroy_sortable();
@@ -744,27 +736,25 @@ import '../../css/sass/admin.scss';
 		},
 
 		set_article_ids( $section, ids, $input ) {
-			const $article_ids = $input || $section.find( '.pi-article-ids' );
-			$article_ids.val( ids.join( ',' ) );
+			const $articleIds = $input || $section.find( '.pi-article-ids' );
+			$articleIds.val( ids.join( ',' ) );
 		},
 
-		flash_error( $section, error_msg ) {
-			$section.find( '.pi-error-msg' ).text( error_msg );
+		flash_error( $section, errorMsg ) {
+			$section.find( '.pi-error-msg' ).text( errorMsg );
 			$section.find( '.pi-error-msg' ).show().delay( 4500 ).fadeOut();
 		},
 
-		toggle_article_add_inputs( $clicked_button ) {
-			const $section = $clicked_button.parents( '.postbox' );
-			const $articles_wrap = $clicked_button.siblings( '.pi-articles' );
-			const $article_add_info = $clicked_button.siblings(
+		toggle_article_add_inputs( $clickedButton ) {
+			const $articleAddInfo = $clickedButton.siblings(
 				'.pi-article-add-info'
 			);
-			$clicked_button.toggle();
-			$article_add_info.toggle();
+			$clickedButton.toggle();
+			$articleAddInfo.toggle();
 		},
 
 		get_articles( title, $input, button ) {
-			return PP_Ajax.send_get(
+			return PPAjax.send_get(
 				'pp-get-articles',
 				{
 					title,
@@ -774,15 +764,15 @@ import '../../css/sass/admin.scss';
 			);
 		},
 
-		add_article( $input, article_id ) {
-			const am = this;
-			const $section = $input.parents( '.postbox' );
-
-			if ( ! article_id ) {
+		add_article( $input, articleId ) {
+			if ( ! articleId ) {
 				return;
 			}
 
-			if ( this.article_exists_in_section( article_id, '', $section ) ) {
+			const am = this;
+			const $section = $input.parents( '.postbox' );
+
+			if ( this.article_exists_in_section( articleId, '', $section ) ) {
 				am.flash_error(
 					$section,
 					"Whoops! You've already added that article to this section."
@@ -790,83 +780,82 @@ import '../../css/sass/admin.scss';
 				return;
 			}
 
-			const article_row = this.get_article_row( article_id, $input );
+			const articleRow = this.get_article_row( articleId, $input );
 
-			article_row.done( function ( data ) {
+			articleRow.done( function ( data ) {
 				am.$insert_article( $section, data );
-				am.add_article_id( $section, article_id );
+				am.add_article_id( $section, articleId );
 			} );
-			article_row.fail( function ( data ) {
+			articleRow.fail( function ( data ) {
 				am.flash_error( $section, data.message );
 			} );
 		},
 
-		$insert_article( $section, article_data ) {
-			const $articles_table = $section.find( '.wp-list-table tbody' );
-			const $new_article = $( article_data.html );
+		$insert_article( $section, articleData ) {
+			const $articlesTable = $section.find( '.wp-list-table tbody' );
+			const $newArticle = $( articleData.html );
 
 			//insert new article
-			$articles_table.append( $new_article );
+			$articlesTable.append( $newArticle );
 
 			//kick sortable in the pants
 			this.refresh_sortable( $section );
 		},
 
-		edit_article_meta( $article, article_info ) {
-			for ( const index in article_info ) {
+		edit_article_meta( $article, articleInfo ) {
+			for ( const index in articleInfo ) {
 				const $el = $article.children( 'td.column-' + index );
 				if ( ! $el.length ) {
 					continue;
 				}
-				if ( this.is_html( article_info[ index ] ) ) {
-					$el.html( article_info[ index ] );
+				if ( this.is_html( articleInfo[ index ] ) ) {
+					$el.html( articleInfo[ index ] );
 				} else {
-					$el.text( article_info[ index ] );
+					$el.text( articleInfo[ index ] );
 				}
 			}
 		},
 
 		is_html( string ) {
 			const htmlized = $.parseHTML( string );
-			let is_html = false;
+			let isHtml = false;
 			for ( const index in htmlized ) {
 				if ( '#text' !== htmlized[ index ].nodeName ) {
-					is_html = true;
+					isHtml = true;
 					break;
 				}
 			}
-			return is_html;
+			return isHtml;
 		},
 
-		add_article_id( $section, article_id ) {
+		add_article_id( $section, articleId ) {
 			const $input = $section.find( '.pi-article-ids' );
 			const current = this.get_article_ids( $input, $section ) || [];
-			if ( current.indexOf( article_id ) > -1 ) {
+			if ( current.indexOf( articleId ) > -1 ) {
 				return;
 			}
-			current.push( parseInt( article_id ) );
+			current.push( parseInt( articleId ) );
 			this.set_article_ids( $section, current, $input );
 		},
 
-		get_index_of_article_id( article_id, $input, $section ) {
+		get_index_of_article_id( articleId, $input, $section ) {
 			const current = this.get_article_ids( $input, $section ) || [];
-			return current.indexOf( parseInt( article_id ) );
+			return current.indexOf( parseInt( articleId ) );
 		},
 
-		article_exists_in_section( article_id, $input, $section ) {
+		article_exists_in_section( articleId, $input, $section ) {
 			return (
-				this.get_index_of_article_id( article_id, $input, $section ) >
-				-1
+				this.get_index_of_article_id( articleId, $input, $section ) > -1
 			);
 		},
 
-		remove_article_id( $section, article_id ) {
+		remove_article_id( $section, articleId ) {
 			const $input = $section.find( '.pi-article-ids' );
 			const current = this.get_article_ids( $input );
 			if ( ! current ) {
 				return;
 			}
-			const index = current.indexOf( parseInt( article_id ) );
+			const index = current.indexOf( parseInt( articleId ) );
 			if ( index > -1 ) {
 				current.splice( index, 1 );
 				this.set_article_ids( $section, current, $input );
@@ -879,11 +868,10 @@ import '../../css/sass/admin.scss';
 		 * Get Article IDs from hidden input within a section
 		 * Or, optionally from an explicit input
 		 *
-		 * @param $section $ The containing section
-		 * @param $input   $ The input to grab IDs from
-		 *                 (optional, will default to finding from section)
+		 * @param {jQuery} $input   The input to grab IDs from (empty to find it in the section).
+		 * @param {jQuery} $section The containing section (optional).
 		 *
-		 * @return array A Article IDs (integers!)
+		 * @return {number[]|false} Article IDs, or false when there are none.
 		 */
 		get_article_ids( $input, $section ) {
 			if (
@@ -903,32 +891,32 @@ import '../../css/sass/admin.scss';
 			} );
 		},
 
-		remove_article( $remove_link ) {
-			const $section = $remove_link.parents( '.postbox' );
-			const $row = $remove_link.parents( 'tr' );
-			const article_id = $remove_link.data( 'article-id' );
+		remove_article( $removeLink ) {
+			const $section = $removeLink.parents( '.postbox' );
+			const $row = $removeLink.parents( 'tr' );
+			const articleId = $removeLink.data( 'article-id' );
 			$row.remove();
 			this.refresh_sortable( $section );
-			this.remove_article_id( $section, article_id );
+			this.remove_article_id( $section, articleId );
 		},
 
-		get_article_row( article_id, $input, button_selector ) {
-			return PP_Ajax.send_get(
+		get_article_row( articleId, $input, buttonSelector ) {
+			return PPAjax.send_get(
 				'pp-get-article-row',
 				{
-					article_id,
+					article_id: articleId,
 				},
 				$input,
-				button_selector
+				buttonSelector
 			);
 		},
 
-		edit_checked_article_status( $apply_button ) {
+		edit_checked_article_status() {
 			const $checked = $( 'input.article-status:checked' );
 			this.edit_supplied_article_status( $checked );
 		},
 
-		edit_all_article_status( $apply_button ) {
+		edit_all_article_status() {
 			if (
 				window.confirm(
 					'Are you sure you want to apply this status to all articles in this issue?'
@@ -943,11 +931,6 @@ import '../../css/sass/admin.scss';
 		},
 
 		edit_supplied_article_status( $checked ) {
-			const am = this;
-			const status_id = this.$bulk_article_status_select.val();
-			const status = this.$bulk_article_status_select
-				.children( 'option:selected' )
-				.text();
 			let ids = $checked
 				.map( function () {
 					return this.value;
@@ -955,13 +938,18 @@ import '../../css/sass/admin.scss';
 				.get();
 
 			if ( ! ids.length ) {
-				PP_Utils.flash_error( 'Check some article boxes first!' );
+				PPUtils.flash_error( 'Check some article boxes first!' );
 				return;
 			}
 
+			const am = this;
+			const statusId = this.$bulk_article_status_select.val();
+			const status = this.$bulk_article_status_select
+				.children( 'option:selected' )
+				.text();
 			ids = ids.join( ',' );
 			const promise = this.edit_article_status(
-				status_id,
+				statusId,
 				ids,
 				this.$bulk_article_status_select
 			);
@@ -971,40 +959,40 @@ import '../../css/sass/admin.scss';
 			} );
 
 			promise.fail( function ( data ) {
-				PP_Utils.flash_error( data.message );
+				PPUtils.flash_error( data.message );
 			} );
 		},
 
-		edit_article_status( status, checked_ids, $input, $button_selector ) {
-			return PP_Ajax.post(
+		edit_article_status( status, checkedIds, $input, $buttonSelector ) {
+			return PPAjax.post(
 				'pp-bulk-edit-article-statuses',
 				{
 					status,
-					checked_articles: checked_ids,
+					checked_articles: checkedIds,
 				},
 				$input,
-				$button_selector
+				$buttonSelector
 			);
 		},
 
 		/**
 		 * Add article status text to the list table
 		 *
-		 * @param status
-		 * @param $checked_inputs
+		 * @param {string} status         The status name.
+		 * @param {jQuery} $checkedInputs The checked article inputs.
 		 */
-		add_new_article_statuses( status, $checked_inputs ) {
+		add_new_article_statuses( status, $checkedInputs ) {
 			const am = this;
-			$checked_inputs.each( function () {
+			$checkedInputs.each( function () {
 				am.edit_article_meta( $( this ).parents( 'tr' ), {
 					article_status: status,
 				} );
 			} );
 		},
 	};
-	Article_Manager.init();
+	ArticleManager.init();
 
-	const PP_DOM_Stuff = {
+	const PPDOMStuff = {
 		init() {
 			this.handlers();
 		},
@@ -1012,17 +1000,19 @@ import '../../css/sass/admin.scss';
 			$( document ).ready( this.rov_view );
 		},
 		rov_view() {
-			if ( EDW_Vars.rov || ! EDW_Vars.cuc_edit_print_issue ) {
-				Article_Manager.destroy_sortable();
-				Section_Manager.destroy_sortable();
+			if (
+				window.EDW_Vars.rov ||
+				! window.EDW_Vars.cuc_edit_print_issue
+			) {
+				ArticleManager.destroy_sortable();
+				SectionManager.destroy_sortable();
 				$( '#title' ).attr( 'disabled', 'disabled' );
 			}
 		},
 	};
-	PP_DOM_Stuff.init();
+	PPDOMStuff.init();
 
-	let Article_Export_Manager;
-	Article_Export_Manager = {
+	const ArticleExportManager = {
 		$export_checked_button: $( '#article-export-checked' ),
 		$export_all_button: $( '#article-export-all' ),
 
@@ -1069,7 +1059,7 @@ import '../../css/sass/admin.scss';
 		},
 
 		update_export_meta( ids, $button ) {
-			return PP_Ajax.post(
+			return PPAjax.post(
 				'pp-article-export-update',
 				{
 					article_ids: ids,
@@ -1079,13 +1069,13 @@ import '../../css/sass/admin.scss';
 			);
 		},
 
-		$update_export_meta( $checked, article_info ) {
-			const am = Article_Manager;
+		$update_export_meta( $checked, articleInfo ) {
+			const am = ArticleManager;
 			const $articles = $checked.map( function () {
 				return $( this ).parents( 'tr' );
 			} );
 			$articles.each( function ( i, $article ) {
-				am.edit_article_meta( $article, article_info );
+				am.edit_article_meta( $article, articleInfo );
 			} );
 		},
 
@@ -1099,14 +1089,14 @@ import '../../css/sass/admin.scss';
 				.get();
 
 			if ( ! ids.length ) {
-				PP_Utils.flash_error( 'Check some article boxes first!' );
+				PPUtils.flash_error( 'Check some article boxes first!' );
 				return;
 			}
 
 			ids = ids.join( ',' );
 
-			const update_promise = this.update_export_meta( ids, $button );
-			update_promise.done( function ( data ) {
+			const updatePromise = this.update_export_meta( ids, $button );
+			updatePromise.done( function ( data ) {
 				aem.$update_export_meta( $checked, data );
 			} );
 
@@ -1143,7 +1133,7 @@ import '../../css/sass/admin.scss';
 				$( '<input />', {
 					type: 'hidden',
 					name: '_ajax_nonce',
-					value: EDW_Vars.nonce,
+					value: window.EDW_Vars.nonce,
 				} )
 			);
 
@@ -1160,5 +1150,5 @@ import '../../css/sass/admin.scss';
 			$form.remove();
 		},
 	};
-	Article_Export_Manager.init();
+	ArticleExportManager.init();
 } )( window, jQuery );

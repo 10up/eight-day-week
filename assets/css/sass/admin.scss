@@ -8,7 +8,8 @@
 
 @use "article-export";
 
-// Hide status and visibility in publish metabox since they are not relevant to print issues
+// Hide status and visibility in the publish metabox:
+// they are not relevant to print issues.
 #minor-publishing-actions,
 .misc-pub-section.misc-pub-visibility,
 .misc-pub-section.misc-pub-post-status {
@@ -16,14 +17,6 @@
 }
 
 $box_border: 1px solid #e5e5e5;
-
-.timestamp-wrap,
-#timestamp {
-
-	hide {
-		display: none;
-	}
-}
 
 .button-secondary.dashicons {
 	width: 50px;
@@ -68,7 +61,7 @@ $box_border: 1px solid #e5e5e5;
 
 	&.locked {
 		cursor: wait;
-		color: grey;
+		color: #808080;
 	}
 }
 

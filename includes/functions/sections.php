@@ -74,7 +74,7 @@ function register_post_type() {
 		'supports' => array(),
 	);
 
-	\register_post_type( EDW_SECTION_CPT, $args );
+	\register_post_type( 'pi-section', $args );
 }
 
 /**
@@ -302,7 +302,7 @@ function set_print_issue_sections( $section_ids, $print_issue_id ) {
 	update_post_meta( $print_issue_id, 'sections', $section_ids );
 
 	// Allow other parts to hook.
-	do_action( 'save_print_issue_sections', $print_issue_id, $section_ids );
+	do_action( 'save_print_issue_sections', $print_issue_id, $section_ids ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public action.
 }
 
 /**

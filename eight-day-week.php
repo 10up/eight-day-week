@@ -134,8 +134,8 @@ function edw_bootstrap() {
 				$setup();
 				do_action( $namespace . '\setup' );
 			}
-		} catch ( \Exception $e ) {
-			// Do nothing
+		} catch ( \Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- One module failing to load must not stop the others.
+			// Do nothing.
 		}
 	}
 }

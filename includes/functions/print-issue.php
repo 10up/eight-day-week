@@ -152,7 +152,7 @@ function register_post_type() {
 		),
 	);
 
-	\register_post_type( EDW_PRINT_ISSUE_CPT, $args );
+	\register_post_type( 'print-issue', $args );
 }
 
 /**
@@ -257,7 +257,7 @@ function save_print_issue( $post_id, $post, $update ) {
 	check_admin_referer( 'print-issue-' . $post_id, 'pi-nonce' );
 
 	// Allow other parts to hook.
-	do_action( 'save_print_issue', $post_id, $post, $update );
+	do_action( 'save_print_issue', $post_id, $post, $update ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public action.
 }
 
 /**

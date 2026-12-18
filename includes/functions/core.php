@@ -62,7 +62,7 @@ function init() {
  * Loads the internationalization (i18n) files
  */
 function i18n() {
-	$locale = apply_filters( 'plugin_locale', get_locale(), 'eight-day-week-print-workflow' );
+	$locale = apply_filters( 'plugin_locale', get_locale(), 'eight-day-week-print-workflow' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter.
 	load_textdomain( 'eight-day-week-print-workflow', WP_LANG_DIR . '/eight-day-week-print-workflow/eight-day-week-print-workflow-' . $locale . '.mo' );
 	load_plugin_textdomain( 'eight-day-week-print-workflow', false, plugin_basename( EDW_PATH ) . '/languages/' );
 }
@@ -113,7 +113,7 @@ function create_nonce() {
  * @param array $data Data to send in the response.
  */
 function send_json_success( $data = array() ) {
-	wp_send_json_success( apply_filters( 'pp-ajax-data', $data ) );
+	wp_send_json_success( apply_filters( 'pp-ajax-data', $data ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public filter.
 }
 
 /**
@@ -122,7 +122,7 @@ function send_json_success( $data = array() ) {
  * @param array $data Data to send in the response.
  */
 function send_json_error( $data = array() ) {
-	wp_send_json_error( apply_filters( 'pp-ajax-data', $data ) );
+	wp_send_json_error( apply_filters( 'pp-ajax-data', $data ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public filter.
 }
 
 /**

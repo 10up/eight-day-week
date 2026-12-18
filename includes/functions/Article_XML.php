@@ -61,7 +61,7 @@ class Article_XML {
 		$old = $post;
 
 		// And set global post to this post.
-		$post = $this->article; // phpcs:ignore
+		$post = $this->article; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Content filters read the global post; restored below.
 
 		$content = $this->get_article_content();
 		if ( ! $content ) {
@@ -94,7 +94,7 @@ class Article_XML {
 		$this->add_article_attributes( $xml_elements->root_element, $elements );
 
 		// Reset global post.
-		$post = $old; // phpcs:ignore
+		$post = $old; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restores the global post.
 
 		$GLOBALS['recentComment'] = $elements['comment'] ? $elements['comment'] : false;
 
@@ -138,17 +138,17 @@ class Article_XML {
 			}
 
 			// Assuming the caption text is inside the caption tag.
-			if ( $caption->nodeValue ) { // phpcs:ignore
-				$caption_text = trim( $caption->nodeValue ); // phpcs:ignore
+			if ( $caption->nodeValue ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
+				$caption_text = trim( $caption->nodeValue ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 			}
 
 			if ( $image ) {
 				$image_tag = $this->get_image_tag( $image[1], $caption_text );
 				$new_node  = $dom->createDocumentFragment();
 				$new_node->appendXML( $image_tag );
-				$caption->parentNode->replaceChild( $new_node, $caption ); // phpcs:ignore
+				$caption->parentNode->replaceChild( $new_node, $caption ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 			} else {
-				$caption->parentNode->removeChild( $caption ); // phpcs:ignore
+				$caption->parentNode->removeChild( $caption ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 			}
 		}
 
@@ -216,7 +216,7 @@ class Article_XML {
 		$image_src      = $attachment_path ? $attachment_path : get_attached_file( $attachment_id );
 
 		if ( preg_match( '/^(.*[\\/])([^\\/]+)\.(.*)$/', $image_src, $matches ) ) {
-			// Regex pattern to match: [-_]\d+x\d+
+			// Regex pattern to match: [-_]\d+x\d+.
 			$image_path     = $matches[1];
 			$image_filename = ( ! $attachment_id && preg_match( '/^(.+)[-_]\d+x\d+$/i', $matches[2], $matches2 ) ? $matches2[1] : $matches[2] ) . '.' . $matches[3];
 		}
@@ -256,7 +256,7 @@ class Article_XML {
 
 			if ( 'headline' === $tag_name ) {
 				$element            = $xml_elements->xml_document->createElement( $tag_name );
-				$element->nodeValue = $value; // phpcs:ignore
+				$element->nodeValue = $value; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 				$after_sibling      = $xml_elements->root_element->firstChild;
 				$xml_elements->root_element->insertBefore( $element, $after_sibling );
 			} elseif ( 'featured' === $tag_name || 'image' === $tag_name ) {
@@ -264,7 +264,7 @@ class Article_XML {
 					$element = $xml_elements->xml_document->createElement( 'image' );
 					$value   = array_values( $value );
 					$element->setAttribute( 'href', 'file:///' . html_entity_decode( remove_accents( array_pop( $value ) ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) );
-					$element->nodeValue = ''; // phpcs:ignore
+					$element->nodeValue = ''; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 					$after_sibling      = $xml_elements->xml_document->getElementsByTagName( 'content' );
 					$xml_elements->root_element->insertBefore( $element, $after_sibling[0] );
 					$xml_elements->root_element->insertBefore( $xml_elements->xml_document->createTextNode( "\n" ), $after_sibling[0] );
@@ -275,13 +275,13 @@ class Article_XML {
 						}
 						$element = $xml_elements->xml_document->createElement( 'image' );
 						$element->setAttribute( 'href', 'file:///' . html_entity_decode( remove_accents( $image_name ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) );
-						$element->nodeValue = ''; // phpcs:ignore
+						$element->nodeValue = ''; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 						$xml_elements->root_element->appendChild( $element );
 					}
 				}
 			} else {
 				$element            = $xml_elements->xml_document->createElement( $tag_name );
-				$element->nodeValue = $value; // phpcs:ignore
+				$element->nodeValue = $value; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 				$xml_elements->root_element->appendChild( $element );
 			}
 		}
@@ -400,8 +400,8 @@ class Article_XML {
 		foreach ( $remove as $tag_name => $els ) {
 			foreach ( $els as $el ) {
 				try {
-					$el->parentNode->removeChild( $el ); // phpcs:ignore
-				} catch ( \Exception $e ) { // phpcs:ignore
+					$el->parentNode->removeChild( $el ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
+				} catch ( \Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- A node that is already detached is skipped.
 					// Do nothing.
 				}
 			}
@@ -443,11 +443,11 @@ class Article_XML {
 					foreach ( $elements as $el ) {
 						$remove[]           = $el;
 						$element            = $dom->createElement( $set['tag_name'] );
-						$element->nodeValue = $el->nodeValue; // phpcs:ignore
+						$element->nodeValue = $el->nodeValue; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 						$wrap->appendChild( $element );
 					}
 					foreach ( $remove as $el ) {
-						$el->parentNode->removeChild( $el ); // phpcs:ignore
+						$el->parentNode->removeChild( $el ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 					}
 				}
 			}
@@ -477,7 +477,7 @@ class Article_XML {
 		$content_element = $xml_document->createElement( apply_filters( __NAMESPACE__ . '\xml_content_element', 'content' ) );
 		$article_element->appendChild( $content_element );
 
-		foreach ( $content->childNodes as $el ) { // phpcs:ignore
+		foreach ( $content->childNodes as $el ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 			$content_element->appendChild( $xml_document->importNode( $el, true ) );
 		}
 

@@ -1,7 +1,7 @@
 /**
  * Playwright config for the E2E suite.
  *
- * Standalone (the project builds with Grunt, not @wordpress/scripts)
+ * Standalone (not the wp-scripts base config)
  * and runs against the test env (.wp-env.test.json, port 8889).
  */
 

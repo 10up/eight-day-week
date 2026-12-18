@@ -354,7 +354,7 @@ function re_save_print_roles( $user_id, $new_role, $old_roles ) {
  * @return bool Whether or not the current user can edit print issues
  */
 function current_user_can_edit_print_issue( $capability = '' ) {
-	$default = current_user_can( 'publish_' . EDW_PRINT_ISSUE_CPT . 's' );
+	$default = current_user_can( 'publish_print-issues' );
 	return apply_filters( __NAMESPACE__ . '\cuc_edit_print_issue', $default, $capability );
 }
 
