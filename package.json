@@ -33,8 +33,8 @@
     "wp-env:test": "wp-env --config=.wp-env.test.json",
     "test:php": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/eight-day-week vendor/bin/phpunit -c phpunit.xml.dist",
     "test:php:multisite": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/eight-day-week env WP_MULTISITE=1 vendor/bin/phpunit -c phpunit.xml.dist",
-    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
-    "test:e2e:debug": "playwright test --config tests/e2e/playwright.config.ts --ui"
+    "test:e2e": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts",
+    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui"
   },
   "engines": {
     "node": ">=26"
