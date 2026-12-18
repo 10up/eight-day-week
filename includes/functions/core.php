@@ -65,7 +65,6 @@ function init() {
 function i18n() {
 	$locale = apply_filters( 'plugin_locale', get_locale(), 'eight-day-week-print-workflow' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter.
 	load_textdomain( 'eight-day-week-print-workflow', WP_LANG_DIR . '/eight-day-week-print-workflow/eight-day-week-print-workflow-' . $locale . '.mo' );
-	load_plugin_textdomain( 'eight-day-week-print-workflow', false, plugin_basename( EDW_PATH ) . '/languages/' );
 }
 
 /**
