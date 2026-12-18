@@ -96,8 +96,6 @@ class Article_XML {
 		// Reset global post.
 		$post = $old; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restores the global post.
 
-		$GLOBALS['recentComment'] = $elements['comment'] ? $elements['comment'] : false;
-
 		return $xml_elements;
 	}
 
