@@ -1,14 +1,25 @@
-node_modules
-phpunit.xml
-.idea
-.sass-cache
-*.map
-release
-vendor
-.DS_Store
+# Dependencies
+/node_modules/
+/vendor/
 
-# Tests
-/artifacts
-tests/.phpunit.result.cache
+# Build output is committed (build/); npm start adds source maps.
+*.map
+
+# Release packages
+/release/
+/eight-day-week.zip
+
+# Test output
+/artifacts/
+/tests/_output/*
+!/tests/_output/.gitkeep
+.phpunit.result.cache
+phpunit.xml
+
+# Local overrides
 .wp-env.override.json
 .wp-env.test.override.json
+
+# Editor and OS files
+.idea/
+.DS_Store
