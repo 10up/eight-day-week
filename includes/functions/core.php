@@ -7,8 +7,6 @@
 
 namespace Eight_Day_Week\Core;
 
-use Eight_Day_Week\Core\Helper_DateTimeZone;
-
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
@@ -186,19 +184,15 @@ function check_elevated_ajax_referer( $action = false, $query_arg = false, $kill
 }
 
 /**
- * Gets the timezone stored in the DB, or a default
+ * Gets the site's timezone.
  *
- * Accounts for storage of GMT offset vs Timezone
+ * The timezone string, or a fixed ±HH:MM offset when the site uses a manual
+ * UTC offset; both work with DateTimeZone.
  *
- * @return mixed|string|void
+ * @return string Timezone string or offset.
  */
 function get_timezone() {
-	$timezone = get_option( 'timezone_string' );
-	if ( ! $timezone ) {
-		$timezone = new Helper_DateTimeZone( Helper_DateTimeZone::tzOffsetToName( get_offset() ) );
-		$timezone = $timezone->getName();
-	}
-	return apply_filters( __NAMESPACE__ . '\timezone', $timezone ? $timezone : 'America/New_York' );
+	return apply_filters( __NAMESPACE__ . '\timezone', wp_timezone_string() );
 }
 
 /**
