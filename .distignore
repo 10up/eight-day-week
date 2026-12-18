@@ -1,0 +1,29 @@
+# Directories
+/.git
+/.github
+/.wordpress-org
+/artifacts
+/node_modules
+/release
+/tests
+
+# Files
+.*
+CHANGELOG.md
+CODE_OF_CONDUCT.md
+composer.json
+composer.lock
+CONTRIBUTING.md
+CREDITS.md
+eslint.config.mjs
+LICENSE.md
+package-lock.json
+package.json
+phpcs.xml.dist
+phpunit.xml.dist
+README.md
+webpack.config.js
+phpstan.neon.dist
+
+# Plugin-specific: Composer's vendor/ (no runtime packages).
+/vendor

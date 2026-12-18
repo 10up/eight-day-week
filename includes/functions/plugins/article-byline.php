@@ -11,34 +11,36 @@ namespace Eight_Day_Week\Plugins\Article_Byline;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
+ * Add an action hook and associate it with a callback function.
+ *
+ * @param string $func The name of the action hook to add.
+ * @return void
+ */
+function a( $func ) {
+	add_action( $func, ns( $func ) );
+}
+
+/**
  * Default setup routine
  *
  * @uses add_action
+ * @return void
  */
 function setup() {
 
 	add_action(
 		'Eight_Day_Week\Core\plugin_init',
 		function () {
-			/**
-			 * A function that returns the fully qualified namespace of a given function.
-			 *
-			 * @param string $func The name of the function.
-			 * @return string The fully qualified namespace of the function.
-			 */
-			function ns( $func ) {
-				return __NAMESPACE__ . "\\$func";
-			}
-
-			/**
-			 * Add an action hook and associate it with a callback function.
-			 *
-			 * @param string $func The name of the action hook to add.
-			 */
-			function a( $func ) {
-				add_action( $func, ns( $func ) );
-			}
-
 			// Use -1 priority to ensure its loaded before 3rd party plugins.
 			add_filter( 'Eight_Day_Week\Articles\article_columns', ns( 'filter_article_columns_byline' ), 0 );
 			add_filter( 'Eight_Day_Week\Articles\article_meta_byline', ns( 'filter_article_meta_byline' ), 10, 2 );
@@ -49,9 +51,9 @@ function setup() {
 /**
  * Adds the Article Byline column to the article rubric
  *
- * @param array $columns Existing columns.
+ * @param array<string, string> $columns Existing columns.
  *
- * @return array modified columns
+ * @return array<string, string> modified columns
  */
 function filter_article_columns_byline( $columns ) {
 	$columns['byline'] = _x( 'Byline', 'Label for multiple, comma separated authors', 'eight-day-week-print-workflow' );
@@ -64,7 +66,7 @@ function filter_article_columns_byline( $columns ) {
  * @param string   $incoming Incoming meta value.
  * @param \WP_Post $article Current article.
  *
- * @return array|string
+ * @return array<\WP_User>|string
  */
 function filter_article_meta_byline( $incoming, $article ) {
 	return get_article_byline( $article );
@@ -77,7 +79,7 @@ function filter_article_meta_byline( $incoming, $article ) {
  *
  * @param \WP_Post $article Current article.
  *
- * @return bool|string Author byline string, false if no authors assigned
+ * @return array<\WP_User>|string Author byline string, or an empty array if no authors are assigned
  */
 function get_article_byline( $article ) {
 	$byline = get_authors( $article->ID );
@@ -95,7 +97,7 @@ function get_article_byline( $article ) {
  *
  * @param int $post_id The post ID to get authors from.
  *
- * @return array of \WP_Users
+ * @return object[] of \WP_Users
  */
 function get_authors( $post_id ) {
 	$authors = array();

@@ -11,21 +11,22 @@ namespace Eight_Day_Week\Print_Issue_Columns;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
  * Default setup routine
  *
  * @uses add_action, add_filter
+ * @return void
  */
 function setup() {
-	/**
-	 * A function that returns the fully qualified namespace of a given function.
-	 *
-	 * @param string $func The name of the function.
-	 * @return string The fully qualified namespace of the function.
-	 */
-	function ns( $func ) {
-		return __NAMESPACE__ . "\\$func";
-	}
-
 	add_filter( 'manage_edit-' . EDW_PRINT_ISSUE_CPT . '_columns', ns( 'print_issue_cpt_columns' ) );
 	add_action( 'manage_' . EDW_PRINT_ISSUE_CPT . '_posts_custom_column', ns( 'populate_print_issue_cpt_columns' ), 10, 2 );
 	add_filter( 'manage_edit-' . EDW_PRINT_ISSUE_CPT . '_sortable_columns', ns( 'print_issue_sortable_columns' ), 10, 2 );
@@ -34,9 +35,9 @@ function setup() {
 /**
  * Add columns to Print Issue List Table
  *
- * @param array $columns Post list table columns.
+ * @param array<string, string> $columns Post list table columns.
  *
- * @return array post list table columns
+ * @return array<string, string> post list table columns
  */
 function print_issue_cpt_columns( $columns ) {
 
@@ -53,8 +54,8 @@ function print_issue_cpt_columns( $columns ) {
 /**
  * Adds the 'modified' column to the sortable columns array.
  *
- * @param array $columns The array of sortable columns.
- * @return array The updated array of sortable columns.
+ * @param array<string, string> $columns The array of sortable columns.
+ * @return array<string, string> The updated array of sortable columns.
  */
 function print_issue_sortable_columns( $columns ) {
 	$columns['modified'] = 'modified';
@@ -67,6 +68,7 @@ function print_issue_sortable_columns( $columns ) {
  *
  * @param string $colname The name of the column.
  * @param int    $post_id The ID of the post.
+ * @return void
  */
 function populate_print_issue_cpt_columns( $colname, $post_id ) {
 

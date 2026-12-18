@@ -14,25 +14,26 @@ use Eight_Day_Week\User_Roles as User;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
  * Sets up article status by registering actions and filters.
  *
  * @throws \Exception Throws an exception if something goes wrong during the setup.
+ * @return void
  */
 function setup() {
 
 	add_action(
 		'Eight_Day_Week\Core\plugin_init',
 		static function () {
-			/**
-			 * A function that returns the fully qualified namespace of a given function.
-			 *
-			 * @param string $func The name of the function.
-			 * @return string The fully qualified namespace of the function.
-			 */
-			function ns( $func ) {
-				return __NAMESPACE__ . "\\$func";
-			}
-
 			register_taxonomy();
 
 			add_filter( 'Eight_Day_Week\Articles\article_columns', ns( 'filter_article_columns_article_status' ), 0 );
@@ -49,6 +50,8 @@ function setup() {
 
 /**
  * Register the Article Status taxonomy
+ *
+ * @return void
  */
 function register_taxonomy() {
 	$labels = array(
@@ -96,6 +99,8 @@ function register_taxonomy() {
 
 /**
  * Adds a submenu page to the admin menu.
+ *
+ * @return void
  */
 function admin_menu() {
 	// Note that the &amp; is important.
@@ -106,7 +111,7 @@ function admin_menu() {
 		EDW_ADMIN_MENU_SLUG,
 		__( 'Article Statuses', 'eight-day-week-print-workflow' ),
 		__( 'Article Statuses', 'eight-day-week-print-workflow' ),
-		'manage_' . EDW_PRINT_ISSUE_CPT,
+		'manage_print-issue',
 		'edit-tags.php?taxonomy=' . EDW_ARTICLE_STATUS_TAX . '&amp;post_type=print-issue'
 	);
 }
@@ -114,9 +119,9 @@ function admin_menu() {
 /**
  * Add Article Status to print issue table columns
  *
- * @param array $columns Incoming print issue table columns.
+ * @param array<string, string> $columns Incoming print issue table columns.
  *
- * @return array Modified columns
+ * @return array<string, string> Modified columns
  */
 function filter_article_columns_article_status( $columns ) {
 	$status = array(
@@ -137,9 +142,9 @@ function filter_article_columns_article_status( $columns ) {
 /**
  * Add Images to print issue table columns
  *
- * @param array $columns Incoming print issue table columns.
+ * @param array<string, string> $columns Incoming print issue table columns.
  *
- * @return array Modified columns
+ * @return array<string, string> Modified columns
  */
 function filter_article_columns_article_images( $columns ) {
 	$status = array(
@@ -178,7 +183,7 @@ function filter_article_meta_article_status( $incoming, $item ) {
 /**
  * Gets an array of article status taxonomy terms, indexed by term ID
  *
- * @return array Indexed article status terms
+ * @return array<int, string> Indexed article status terms
  */
 function get_indexed_article_statuses() {
 	$article_statuses = get_terms(
@@ -202,6 +207,8 @@ function get_indexed_article_statuses() {
 /**
  * Outputs the article status buttons/select box
  * Only does so for an print-issue-edit-capable user
+ *
+ * @return void
  */
 function output_bulk_article_status_editor() {
 	if ( ! User\current_user_can_edit_print_issue() ) {
@@ -228,6 +235,7 @@ function output_bulk_article_status_editor() {
  * Handles a request to edit articles' status
  *
  * @todo refactor into pattern so that json functions are higher up, and the handler throws exceptions insteads
+ * @return void
  */
 function bulk_edit_article_statuses_ajax() {
 
@@ -259,10 +267,11 @@ function bulk_edit_article_statuses_ajax() {
  * Sets the designated term on all designated articles
  * Note it does *not* append terms, it replaces them
  *
- * @param string $status_term_id The term ID to add to the articles.
- * @param array  $article_ids Article IDs to which to add the term.
+ * @param int   $status_term_id The term ID to add to the articles.
+ * @param int[] $article_ids Article IDs to which to add the term.
  *
  * @throws \Exception WP Error message if invalid tax specified.
+ * @return void
  */
 function bulk_edit_article_statuses( $status_term_id, $article_ids ) {
 

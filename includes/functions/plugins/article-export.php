@@ -15,6 +15,26 @@ use Eight_Day_Week\Plugins\Article_Export\File;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
+ * Add an action hook and associate it with a callback function.
+ *
+ * @param string $func The name of the action hook to add.
+ * @return void
+ */
+function a( $func ) {
+	add_action( $func, ns( $func ) );
+}
+
+/**
  * Default setup routine
  *
  * @uses add_action()
@@ -27,24 +47,6 @@ function setup() {
 	add_action(
 		'Eight_Day_Week\Core\plugin_init',
 		function () {
-			/**
-			 * A function that returns the fully qualified namespace of a given function.
-			 *
-			 * @param string $func The name of the function.
-			 * @return string The fully qualified namespace of the function.
-			 */
-			function ns( $func ) {
-				return __NAMESPACE__ . "\\$func";
-			}
-
-			/**
-			 * Add an action hook and associate it with a callback function.
-			 *
-			 * @param string $func The name of the action hook to add.
-			 */
-			function a( $func ) {
-				add_action( $func, ns( $func ) );
-			}
 			add_action( 'edw_sections_top', ns( 'output_article_export_buttons' ), 11 );
 			add_action( 'wp_ajax_pp-article-export', ns( 'export_articles' ) );
 
@@ -65,6 +67,8 @@ function setup() {
 
 /**
  * Output export buttons!
+ *
+ * @return void
  */
 function output_article_export_buttons() {
 	?>
@@ -78,12 +82,15 @@ function output_article_export_buttons() {
 
 /**
  * Big ol' export article controller
+ *
+ * @return void
  */
 function export_articles() {
 
 	Core\check_ajax_referer();
 
 	// A user needs this capability to access the export buttons.
+	// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The print issue post type's edit_posts capability.
 	if ( ! current_user_can( get_post_type_object( EDW_PRINT_ISSUE_CPT )->cap->edit_posts ) ) {
 		wp_die( -1, 403 );
 	}
@@ -112,7 +119,6 @@ function export_articles() {
 		$factory = new Article_Zip_Factory( $article_ids, $print_issue_id, $print_issue_title );
 	} catch ( \Exception $e ) {
 		Core\send_json_error( $e->getMessage() );
-		return;
 	}
 
 	try {
@@ -127,8 +133,8 @@ function export_articles() {
 /**
  * Adds the 'Export Status' column to the given array of columns.
  *
- * @param array $columns The array of columns to add the 'Export Status' column to.
- * @return array The modified array of columns.
+ * @param array<string, string> $columns The array of columns to add the 'Export Status' column to.
+ * @return array<string, string> The modified array of columns.
  */
 function article_export_status_column( $columns ) {
 	$columns['export_status'] = __( 'Export Status', 'eight-day-week-print-workflow' );
@@ -138,7 +144,7 @@ function article_export_status_column( $columns ) {
 /**
  * Updates post meta with export status and retrieves the built status string
  *
- * @param array $article_ids Post IDs.
+ * @param array<int|string> $article_ids Post IDs (numeric strings from the request).
  *
  * @uses set_export_status
  * @uses get_export_status
@@ -152,6 +158,8 @@ function set_and_get_export_status( $article_ids ) {
 
 /**
  * Manages the ajax response for setting/getting article export status
+ *
+ * @return void
  */
 function article_status_response() {
 	Core\check_ajax_referer();
@@ -202,7 +210,8 @@ function article_status_handler() {
  * Updates each exported article with meta
  * about who last exported it, and when
  *
- * @param array $article_ids IDs of articles that were exported.
+ * @param array<int|string> $article_ids IDs of articles that were exported.
+ * @return void
  */
 function set_export_status( $article_ids ) {
 	$article_ids = array_map( 'absint', $article_ids );
@@ -230,7 +239,7 @@ function filter_export_status( $incoming, $article ) {
  *
  * @param int $article_id The article post ID.
  *
- * @return string The export status
+ * @return string|false The export status, or false if the article was never exported
  */
 function get_export_status( $article_id ) {
 
@@ -243,21 +252,15 @@ function get_export_status( $article_id ) {
 	$user_id = get_post_meta( $article_id, 'export_status_user_id', true );
 	$user    = get_user_by( 'id', absint( $user_id ) );
 
-	$zone = new \DateTimeZone( Core\get_timezone() );
+	$zone      = new \DateTimeZone( Core\get_timezone() );
+	$timestamp = absint( $timestamp );
 
-	$export_datetime = new \DateTime( 'now', $zone );
-	$export_datetime->setTimestamp( $timestamp );
-
-	$now = new \DateTime( 'now', $zone );
-
-	$not_today = $export_datetime->diff( $now )->format( '%R%a' );
-
-	if ( ! $not_today ) {
-		/* translators: 1: date when the export happened, 2: user's display name */
-		$export_status = sprintf( esc_html__( 'Exported on %1$s by %2$s', 'eight-day-week-print-workflow' ), $export_datetime->format( get_option( 'date_format' ) ), $user->display_name );
-	} else {
+	if ( wp_date( 'Y-m-d', $timestamp, $zone ) === wp_date( 'Y-m-d', null, $zone ) ) {
 		/* translators: 1: time when the export happened, 2: user's display name */
-		$export_status = sprintf( esc_html__( 'Exported at %1$s by %2$s', 'eight-day-week-print-workflow' ), $export_datetime->format( _x( 'g:ia', 'Format for article export timestamp', 'eight-day-week-print-workflow' ) ), $user->display_name );
+		$export_status = sprintf( esc_html__( 'Exported at %1$s by %2$s', 'eight-day-week-print-workflow' ), wp_date( _x( 'g:ia', 'Format for article export timestamp', 'eight-day-week-print-workflow' ), $timestamp, $zone ), $user->display_name );
+	} else {
+		/* translators: 1: date when the export happened, 2: user's display name */
+		$export_status = sprintf( esc_html__( 'Exported on %1$s by %2$s', 'eight-day-week-print-workflow' ), wp_date( get_option( 'date_format' ), $timestamp, $zone ), $user->display_name );
 	}
 
 	return $export_status;
@@ -338,10 +341,10 @@ function get_attachment_file( $attachment ) {
 /**
  * Adds a headline (title) element to the root of the XML document
  *
- * @param array    $elements Incoming elements.
- * @param \WP_Post $article The current post.
+ * @param array<string, mixed> $elements Incoming elements.
+ * @param \WP_Post             $article The current post.
  *
- * @return array Modified elements
+ * @return array<string, mixed> Modified elements
  */
 function filter_xml_elements_headline( $elements, $article ) {
 	$elements['headline'] = get_the_title( $article );
