@@ -255,14 +255,11 @@ class Article_XML {
 			}
 
 			if ( 'headline' === $tag_name ) {
-
 				$element            = $xml_elements->xml_document->createElement( $tag_name );
 				$element->nodeValue = $value; // phpcs:ignore
 				$after_sibling      = $xml_elements->root_element->firstChild;
 				$xml_elements->root_element->insertBefore( $element, $after_sibling );
-
 			} elseif ( 'featured' === $tag_name || 'image' === $tag_name ) {
-
 				if ( 'featured' === $tag_name ) {
 					$element = $xml_elements->xml_document->createElement( 'image' );
 					$value   = array_values( $value );
@@ -283,11 +280,9 @@ class Article_XML {
 					}
 				}
 			} else {
-
 				$element            = $xml_elements->xml_document->createElement( $tag_name );
 				$element->nodeValue = $value; // phpcs:ignore
 				$xml_elements->root_element->appendChild( $element );
-
 			}
 		}
 	}

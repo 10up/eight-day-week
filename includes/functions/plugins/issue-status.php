@@ -113,7 +113,6 @@ function add_issue_status_filters() {
 
 	// Display on our custom post type only.
 	if ( EDW_PRINT_ISSUE_CPT === $typenow ) {
-
 		$tax_slug = 'print_issue_status';
 		$tax_obj  = get_taxonomy( $tax_slug );
 		$tax_name = $tax_obj->labels->name;

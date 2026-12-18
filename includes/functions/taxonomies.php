@@ -114,7 +114,6 @@ function create_taxonomy_dropdown_metabox( $post, $metabox ) {
 	// Loop terms and check if they're associated with this post.
 	if ( $terms ) {
 		foreach ( $terms as $term ) {
-
 			$val = $h ? $term->term_id : $term->slug;
 
 			$select .= '<option value="' . absint( $val ) . '"';

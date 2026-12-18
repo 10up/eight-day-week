@@ -149,7 +149,6 @@ class Article_Zip_Factory {
 			}
 
 			$file_sets[ $article->ID ] = $files;
-
 		}
 
 		return $file_sets;
@@ -259,7 +258,6 @@ class Article_Zip_Factory {
 
 		// Add xml files.
 		foreach ( $file_sets as $article_id => $files ) {
-
 			$zip->addEmptyDir( $sub_folders[ $article_id ] );
 
 			// Force an array.

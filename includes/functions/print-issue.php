@@ -174,7 +174,6 @@ function alter_metaboxes() {
 
 		// Remove built in authors metabox.
 		remove_meta_box( 'authordiv', EDW_PRINT_ISSUE_CPT, 'normal' );
-
 	}
 }
 
@@ -224,7 +223,6 @@ function admin_enqueue_scripts( $hook ) {
 
 		wp_enqueue_script( 'jquery-ui-autocomplete' );
 		wp_enqueue_script( 'edw-admin' );
-
 	}
 }
 
@@ -343,7 +341,6 @@ function filter_publish_date_text( $text ) {
 			EDW_PRINT_ISSUE_CPT === sanitize_text_field( wp_unslash( $_GET['post_type'] ) )
 		)
 	) {
-
 		if ( 'Publish <b>immediately</b>' === $text ) {
 			return 'Issue Date:';
 		}
@@ -393,7 +390,6 @@ function get_side_metabox_order( $order ) {
 	global $wp_meta_boxes;
 
 	if ( false === $order ) {
-
 		$order = array();
 
 		// Get all registered metaboxes, but only the KEYS (slugs).

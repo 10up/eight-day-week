@@ -97,7 +97,6 @@ function articles_metabox_output( $section_id ) {
 function existing_articles( $articles ) {
 
 	if ( is_array( $articles ) ) {
-
 		$articles = array_map( 'absint', $articles );
 
 		$table = new AL_Table( $articles );

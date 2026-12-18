@@ -280,7 +280,6 @@ function update_users_print_role() {
 	$userids = array_map( 'intval', wp_unslash( $_GET['users'] ) );
 
 	foreach ( $userids as $id ) {
-
 		$id = (int) $id;
 
 		if ( ! current_user_can( 'promote_user', $id ) ) {

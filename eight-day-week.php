@@ -160,7 +160,6 @@ function edw_build_namespace_map() {
 
 	$map = array();
 	foreach ( $iterator as $file ) {
-
 		if ( 'php' !== $file->getExtension() ) {
 			continue;
 		}

@@ -58,12 +58,10 @@ function print_issue_cpt_columns( $custom ) {
  */
 function populate_print_issue_cpt_columns( $colname, $post_id ) {
 	if ( 'num_articles' === $colname ) {
-
 		$cache_key     = get_num_articles_cache_key( $post_id );
 		$article_count = wp_cache_get( $cache_key );
 
 		if ( false === $article_count ) {
-
 			$article_count = get_num_articles( $post_id );
 
 			wp_cache_set( $cache_key, $article_count );
