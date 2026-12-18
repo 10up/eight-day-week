@@ -244,21 +244,15 @@ function get_export_status( $article_id ) {
 	$user_id = get_post_meta( $article_id, 'export_status_user_id', true );
 	$user    = get_user_by( 'id', absint( $user_id ) );
 
-	$zone = new \DateTimeZone( Core\get_timezone() );
+	$zone      = new \DateTimeZone( Core\get_timezone() );
+	$timestamp = absint( $timestamp );
 
-	$export_datetime = new \DateTime( 'now', $zone );
-	$export_datetime->setTimestamp( $timestamp );
-
-	$now = new \DateTime( 'now', $zone );
-
-	$not_today = $export_datetime->diff( $now )->format( '%R%a' );
-
-	if ( ! $not_today ) {
-		/* translators: 1: date when the export happened, 2: user's display name */
-		$export_status = sprintf( esc_html__( 'Exported on %1$s by %2$s', 'eight-day-week-print-workflow' ), $export_datetime->format( get_option( 'date_format' ) ), $user->display_name );
-	} else {
+	if ( wp_date( 'Y-m-d', $timestamp, $zone ) === wp_date( 'Y-m-d', null, $zone ) ) {
 		/* translators: 1: time when the export happened, 2: user's display name */
-		$export_status = sprintf( esc_html__( 'Exported at %1$s by %2$s', 'eight-day-week-print-workflow' ), $export_datetime->format( _x( 'g:ia', 'Format for article export timestamp', 'eight-day-week-print-workflow' ) ), $user->display_name );
+		$export_status = sprintf( esc_html__( 'Exported at %1$s by %2$s', 'eight-day-week-print-workflow' ), wp_date( _x( 'g:ia', 'Format for article export timestamp', 'eight-day-week-print-workflow' ), $timestamp, $zone ), $user->display_name );
+	} else {
+		/* translators: 1: date when the export happened, 2: user's display name */
+		$export_status = sprintf( esc_html__( 'Exported on %1$s by %2$s', 'eight-day-week-print-workflow' ), wp_date( get_option( 'date_format' ), $timestamp, $zone ), $user->display_name );
 	}
 
 	return $export_status;
