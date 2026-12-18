@@ -212,12 +212,7 @@ function output_print_role_on_user_list_table( $which ) {
  * @return array Role names
  */
 function get_role_names() {
-	global $wp_roles;
-
-	if ( ! isset( $wp_roles ) ) {
-		$wp_roles = new \WP_Roles(); // phpcs:ignore
-	}
-	return $wp_roles->role_names;
+	return wp_roles()->role_names;
 }
 
 /**
