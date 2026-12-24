@@ -47,6 +47,7 @@ class Section {
 	 * Sets the object's post_object property
 	 *
 	 * @throws \Exception Invalid post ID supplied.
+	 * @return void
 	 */
 	private function import_post() {
 		$post = get_post( $this->ID );
@@ -61,6 +62,7 @@ class Section {
 	 * by duplicating its properties to this object's properties
 	 *
 	 * @todo Refactor away, unnecessary to have/perform
+	 * @return void
 	 */
 	private function import_post_info() {
 
@@ -72,8 +74,6 @@ class Section {
 		if ( is_array( $info ) ) {
 			foreach ( $info as $key => $value ) {
 				if ( ! empty( $key ) ) {
-					$this->$key = $value;
-				} elseif ( ! empty( $key ) && ! method_exists( $this, $key ) ) {
 					$this->$key = $value;
 				}
 			}
