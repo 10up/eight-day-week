@@ -7,6 +7,7 @@
 
 namespace Eight_Day_Week\Tests\Integration;
 
+use Eight_Day_Week\Plugins\Article_Export\Article_XML;
 use Eight_Day_Week\Plugins\Article_Export\Article_Zip_Factory;
 use WP_UnitTestCase;
 
@@ -55,5 +56,26 @@ class ExportTest extends WP_UnitTestCase {
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$this->assertSame( array( $protected ), array_keys( $this->factory_for( array( $protected ) )->import_articles() ) );
+	}
+
+	/**
+	 * UTF-8 characters in post content are preserved when building article XML.
+	 */
+	public function test_export_preserves_utf8_characters_in_article_xml(): void {
+		$post = self::factory()->post->create_and_get(
+			array(
+				'post_content' => '<p>Em-dash — curly “quotes” and café</p>',
+			)
+		);
+
+		$article_xml = new Article_XML( $post );
+		$xml         = $article_xml->build_xml()->xml_document->saveXML();
+
+		$this->assertStringContainsString( '&#x2014;', $xml );
+		$this->assertStringNotContainsString( '&#xE2;&#x80;&#x94;', $xml );
+		$this->assertStringContainsString(
+			'Em-dash — curly “quotes” and café',
+			html_entity_decode( $xml, ENT_QUOTES | ENT_XML1, 'UTF-8' )
+		);
 	}
 }
