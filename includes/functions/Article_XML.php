@@ -96,7 +96,7 @@ class Article_XML {
 		// Reset global post.
 		$post = $old; // phpcs:ignore
 
-		$GLOBALS['recentComment'] = $elements['comment'] ? $elements['comment'] : false;
+		$GLOBALS['recentComment'] = ! empty( $elements['comment'] ) ? $elements['comment'] : false;
 
 		return $xml_elements;
 	}
@@ -123,7 +123,9 @@ class Article_XML {
 		}
 
 		$dom = new \DOMDocument();
-		$dom->loadHTML( $content );
+		$dom->loadHTML(
+			mb_encode_numericentity( $content, array( 0x80, 0x10FFFF, 0, ~0 ), 'UTF-8' )
+		);
 
 		$captions = $dom->getElementsByTagName( 'caption' );
 
