@@ -41,7 +41,7 @@ class File {
 	 */
 	public function __construct( $contents_or_file_path, $filename = '' ) {
 		if ( is_readable( $contents_or_file_path ) ) {
-			$this->contents = file_get_contents( $contents_or_file_path ); // phpcs:ignore
+			$this->contents = file_get_contents( $contents_or_file_path ); // phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- A local file (is_readable() above).
 			$this->filename = basename( $contents_or_file_path );
 		} else {
 			$this->contents = $contents_or_file_path;

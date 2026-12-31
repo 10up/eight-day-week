@@ -106,7 +106,9 @@ test.describe( 'Print issue', () => {
 		await page.locator( '#article-export-all' ).click();
 
 		expect( ( await download ).suggestedFilename() ).toMatch(
-			new RegExp( `^Issue-${ title.replace( / /g, '-' ) }-exported-on-.*\\.zip$` )
+			new RegExp(
+				`^Issue-${ title.replace( / /g, '-' ) }-exported-on-.*\\.zip$`
+			)
 		);
 	} );
 } );

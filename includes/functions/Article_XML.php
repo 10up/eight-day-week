@@ -33,7 +33,7 @@ class Article_XML {
 	/**
 	 * Images
 	 *
-	 * @var array Images
+	 * @var array<string, string> Images
 	 */
 	public $images;
 
@@ -61,7 +61,7 @@ class Article_XML {
 		$old = $post;
 
 		// And set global post to this post.
-		$post = $this->article; // phpcs:ignore
+		$post = $this->article; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Content filters read the global post; restored below.
 
 		$content = $this->get_article_content();
 		if ( ! $content ) {
@@ -94,9 +94,7 @@ class Article_XML {
 		$this->add_article_attributes( $xml_elements->root_element, $elements );
 
 		// Reset global post.
-		$post = $old; // phpcs:ignore
-
-		$GLOBALS['recentComment'] = $elements['comment'] ? $elements['comment'] : false;
+		$post = $old; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restores the global post.
 
 		return $xml_elements;
 	}
@@ -138,17 +136,17 @@ class Article_XML {
 			}
 
 			// Assuming the caption text is inside the caption tag.
-			if ( $caption->nodeValue ) { // phpcs:ignore
-				$caption_text = trim( $caption->nodeValue ); // phpcs:ignore
+			if ( $caption->nodeValue ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
+				$caption_text = trim( $caption->nodeValue ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 			}
 
 			if ( $image ) {
 				$image_tag = $this->get_image_tag( $image[1], $caption_text );
 				$new_node  = $dom->createDocumentFragment();
 				$new_node->appendXML( $image_tag );
-				$caption->parentNode->replaceChild( $new_node, $caption ); // phpcs:ignore
+				$caption->parentNode->replaceChild( $new_node, $caption ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 			} else {
-				$caption->parentNode->removeChild( $caption ); // phpcs:ignore
+				$caption->parentNode->removeChild( $caption ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 			}
 		}
 
@@ -176,7 +174,7 @@ class Article_XML {
 	 *
 	 * @param object $article WP_Post article.
 	 *
-	 * @return array with elements
+	 * @return array<string, mixed> with elements
 	 */
 	public function get_outer_elements( $article ) {
 
@@ -208,7 +206,7 @@ class Article_XML {
 	 *
 	 * @param bool|int    $attachment_id The ID of the attachment. Defaults to false.
 	 * @param bool|string $attachment_path The path of the attachment. Defaults to false.
-	 * @return array An array containing the image path and filename.
+	 * @return string[] An array containing the image path and filename.
 	 */
 	public function get_image_name( $attachment_id = false, $attachment_path = false ) {
 		$image_filename = '';
@@ -216,7 +214,7 @@ class Article_XML {
 		$image_src      = $attachment_path ? $attachment_path : get_attached_file( $attachment_id );
 
 		if ( preg_match( '/^(.*[\\/])([^\\/]+)\.(.*)$/', $image_src, $matches ) ) {
-			// Regex pattern to match: [-_]\d+x\d+
+			// Regex pattern to match: [-_]\d+x\d+.
 			$image_path     = $matches[1];
 			$image_filename = ( ! $attachment_id && preg_match( '/^(.+)[-_]\d+x\d+$/i', $matches[2], $matches2 ) ? $matches2[1] : $matches[2] ) . '.' . $matches[3];
 		}
@@ -233,8 +231,8 @@ class Article_XML {
 	/**
 	 * Formats tag for attachment name and caption
 	 *
-	 * @param string $attachment_name Attachment name.
-	 * @param string $attachment_caption Attachment caption (optional).
+	 * @param string       $attachment_name Attachment name.
+	 * @param string|false $attachment_caption Attachment caption (optional).
 	 *
 	 * @return String with formatted image tag
 	 */
@@ -245,8 +243,9 @@ class Article_XML {
 	/**
 	 * Appends various elements
 	 *
-	 * @param object $xml_elements XML Document + children.
-	 * @param array  $outer_elements Elements to add to the root element.
+	 * @param object               $xml_elements XML Document + children.
+	 * @param array<string, mixed> $outer_elements Elements to add to the root element.
+	 * @return void
 	 */
 	public function add_outer_elements( $xml_elements, $outer_elements ) {
 		foreach ( $outer_elements as $tag_name => $value ) {
@@ -255,19 +254,16 @@ class Article_XML {
 			}
 
 			if ( 'headline' === $tag_name ) {
-
 				$element            = $xml_elements->xml_document->createElement( $tag_name );
-				$element->nodeValue = $value; // phpcs:ignore
+				$element->nodeValue = $value; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 				$after_sibling      = $xml_elements->root_element->firstChild;
 				$xml_elements->root_element->insertBefore( $element, $after_sibling );
-
 			} elseif ( 'featured' === $tag_name || 'image' === $tag_name ) {
-
 				if ( 'featured' === $tag_name ) {
 					$element = $xml_elements->xml_document->createElement( 'image' );
 					$value   = array_values( $value );
 					$element->setAttribute( 'href', 'file:///' . html_entity_decode( remove_accents( array_pop( $value ) ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) );
-					$element->nodeValue = ''; // phpcs:ignore
+					$element->nodeValue = ''; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 					$after_sibling      = $xml_elements->xml_document->getElementsByTagName( 'content' );
 					$xml_elements->root_element->insertBefore( $element, $after_sibling[0] );
 					$xml_elements->root_element->insertBefore( $xml_elements->xml_document->createTextNode( "\n" ), $after_sibling[0] );
@@ -278,16 +274,14 @@ class Article_XML {
 						}
 						$element = $xml_elements->xml_document->createElement( 'image' );
 						$element->setAttribute( 'href', 'file:///' . html_entity_decode( remove_accents( $image_name ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) );
-						$element->nodeValue = ''; // phpcs:ignore
+						$element->nodeValue = ''; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 						$xml_elements->root_element->appendChild( $element );
 					}
 				}
 			} else {
-
 				$element            = $xml_elements->xml_document->createElement( $tag_name );
-				$element->nodeValue = $value; // phpcs:ignore
+				$element->nodeValue = $value; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 				$xml_elements->root_element->appendChild( $element );
-
 			}
 		}
 	}
@@ -325,6 +319,7 @@ class Article_XML {
 	 * Adds the first author's name to the article element
 	 *
 	 * @param \DOMElement $article_element The root article element.
+	 * @return void
 	 */
 	public function add_author_name( $article_element ) {
 		$article_element->setAttribute( 'author', html_entity_decode( $this->get_first_author_name(), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) );
@@ -335,6 +330,7 @@ class Article_XML {
 	 *
 	 * @param \DOMElement $article_element The root article element.
 	 * @param string      $title The post title to add.
+	 * @return void
 	 */
 	public function add_post_title( $article_element, $title ) {
 		$article_element->setAttribute( 'title', html_entity_decode( $title, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) );
@@ -345,6 +341,7 @@ class Article_XML {
 	 *
 	 * @param \DOMElement $article_element The root article element.
 	 * @param string      $comment The post comment to add.
+	 * @return void
 	 */
 	public function add_post_comment( $article_element, $comment ) {
 		$article_element->setAttribute( 'comment', html_entity_decode( $comment, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) );
@@ -353,8 +350,8 @@ class Article_XML {
 	/**
 	 * Adds attributes to an article element.
 	 *
-	 * @param mixed $article_element The article element to add attributes to.
-	 * @param array $elements An array of elements.
+	 * @param mixed                $article_element The article element to add attributes to.
+	 * @param array<string, mixed> $elements An array of elements.
 	 * @return void
 	 */
 	public function add_article_attributes( $article_element, $elements ) {
@@ -390,6 +387,7 @@ class Article_XML {
 	 *
 	 * @param \DOMDocument $dom The DOM document to remove elements from.
 	 * @throws \Exception If an error occurs while removing elements.
+	 * @return void
 	 */
 	public function remove_elements( $dom ) {
 		$elements_to_remove = apply_filters( __NAMESPACE__ . '\remove_elements', array( 'img' ) );
@@ -405,8 +403,8 @@ class Article_XML {
 		foreach ( $remove as $tag_name => $els ) {
 			foreach ( $els as $el ) {
 				try {
-					$el->parentNode->removeChild( $el ); // phpcs:ignore
-				} catch ( \Exception $e ) { // phpcs:ignore
+					$el->parentNode->removeChild( $el ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
+				} catch ( \Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- A node that is already detached is skipped.
 					// Do nothing.
 				}
 			}
@@ -448,11 +446,11 @@ class Article_XML {
 					foreach ( $elements as $el ) {
 						$remove[]           = $el;
 						$element            = $dom->createElement( $set['tag_name'] );
-						$element->nodeValue = $el->nodeValue; // phpcs:ignore
+						$element->nodeValue = $el->nodeValue; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 						$wrap->appendChild( $element );
 					}
 					foreach ( $remove as $el ) {
-						$el->parentNode->removeChild( $el ); // phpcs:ignore
+						$el->parentNode->removeChild( $el ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 					}
 				}
 			}
@@ -482,7 +480,7 @@ class Article_XML {
 		$content_element = $xml_document->createElement( apply_filters( __NAMESPACE__ . '\xml_content_element', 'content' ) );
 		$article_element->appendChild( $content_element );
 
-		foreach ( $content->childNodes as $el ) { // phpcs:ignore
+		foreach ( $content->childNodes as $el ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM property names.
 			$content_element->appendChild( $xml_document->importNode( $el, true ) );
 		}
 

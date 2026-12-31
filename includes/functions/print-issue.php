@@ -13,31 +13,33 @@ use Eight_Day_Week\User_Roles as User;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * A function that returns the fully qualified namespace of a given function.
+ *
+ * @param string $func The name of the function.
+ * @return string The fully qualified namespace of the function.
+ */
+function ns( $func ) {
+	return __NAMESPACE__ . "\\$func";
+}
+
+/**
+ * Add an action hook and associate it with a callback function.
+ *
+ * @param string $func The name of the action hook to add.
+ * @return void
+ */
+function a( $func ) {
+	add_action( $func, ns( $func ) );
+}
+
+/**
  * Default setup routine
  *
  * @uses add_action()
  * @uses do_action()
+ * @return void
  */
 function setup() {
-	/**
-	 * A function that returns the fully qualified namespace of a given function.
-	 *
-	 * @param string $func The name of the function.
-	 * @return string The fully qualified namespace of the function.
-	 */
-	function ns( $func ) {
-		return __NAMESPACE__ . "\\$func";
-	}
-
-	/**
-	 * Add an action hook and associate it with a callback function.
-	 *
-	 * @param string $func The name of the action hook to add.
-	 */
-	function a( $func ) {
-		add_action( $func, ns( $func ) );
-	}
-
 	add_action( 'Eight_Day_Week\Core\init', ns( 'register_post_type' ) );
 	add_filter( 'post_updated_messages', ns( 'post_type_updated_labels' ) );
 
@@ -72,6 +74,8 @@ function setup() {
 
 /**
  * Outputs a nonce for the print issue
+ *
+ * @return void
  */
 function print_issue_nonce() {
 	global $post;
@@ -81,9 +85,9 @@ function print_issue_nonce() {
 /**
  * Adds labels for display when a print issue is updated
  *
- * @param array $messages Current messages.
+ * @param array<string, array<int, string>> $messages Current messages.
  *
- * @return array Modified messages
+ * @return array<string, array<int, string>> Modified messages
  */
 function post_type_updated_labels( $messages ) {
 	$messages[ EDW_PRINT_ISSUE_CPT ] = array(
@@ -106,6 +110,8 @@ function post_type_updated_labels( $messages ) {
 
 /**
  * Register print issue CPT
+ *
+ * @return void
  */
 function register_post_type() {
 	$labels = array(
@@ -152,11 +158,13 @@ function register_post_type() {
 		),
 	);
 
-	\register_post_type( EDW_PRINT_ISSUE_CPT, $args );
+	\register_post_type( 'print-issue', $args );
 }
 
 /**
  * Removes unneeded metaboxes
+ *
+ * @return void
  */
 function alter_metaboxes() {
 
@@ -174,7 +182,6 @@ function alter_metaboxes() {
 
 		// Remove built in authors metabox.
 		remove_meta_box( 'authordiv', EDW_PRINT_ISSUE_CPT, 'normal' );
-
 	}
 }
 
@@ -182,22 +189,31 @@ function alter_metaboxes() {
  * Enqueues this plugin's scripts when appropriate
  *
  * @param string $hook The current screen hook.
+ * @return void
  */
 function admin_enqueue_scripts( $hook ) {
 
 	if ( ( 'post.php' === $hook || 'post-new.php' === $hook ) && EDW_PRINT_ISSUE_CPT === get_post_type() ) {
 
-		wp_enqueue_style( 'edw-admin', \Eight_Day_Week\Core\get_asset_url( 'style', 'css' ), array(), EDW_VERSION );
+		// Built by wp-scripts (npm run build) from assets/js/src/scripts.js and the SCSS it imports.
+		$asset = require EDW_PATH . 'build/scripts.asset.php';
+
+		wp_enqueue_style( 'edw-admin', EDW_URL . 'build/scripts.css', array(), $asset['version'] );
+		wp_style_add_data( 'edw-admin', 'rtl', 'replace' );
 
 		wp_register_script(
 			'edw-admin',
-			\Eight_Day_Week\Core\get_asset_url( 'scripts', 'js' ),
-			array(
-				'jquery',
-				'wp-util',
-				'jquery-ui-autocomplete',
+			EDW_URL . 'build/scripts.js',
+			array_merge(
+				$asset['dependencies'],
+				// The script uses these as globals, so the asset file doesn't list them.
+				array(
+					'jquery',
+					'wp-util',
+					'jquery-ui-autocomplete',
+				)
 			),
-			EDW_VERSION,
+			$asset['version'],
 			true
 		);
 
@@ -216,7 +232,6 @@ function admin_enqueue_scripts( $hook ) {
 
 		wp_enqueue_script( 'jquery-ui-autocomplete' );
 		wp_enqueue_script( 'edw-admin' );
-
 	}
 }
 
@@ -227,6 +242,7 @@ function admin_enqueue_scripts( $hook ) {
  * @param int      $post_id The current post ID.
  * @param \WP_Post $post the current post.
  * @param bool     $update Is it an update.
+ * @return void
  */
 function save_print_issue( $post_id, $post, $update ) {
 
@@ -251,7 +267,7 @@ function save_print_issue( $post_id, $post, $update ) {
 	check_admin_referer( 'print-issue-' . $post_id, 'pi-nonce' );
 
 	// Allow other parts to hook.
-	do_action( 'save_print_issue', $post_id, $post, $update );
+	do_action( 'save_print_issue', $post_id, $post, $update ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public action.
 }
 
 /**
@@ -260,10 +276,10 @@ function save_print_issue( $post_id, $post, $update ) {
  * 1. Remove "Quick Edit" from the Print Issue list table
  * 2. Change "Edit" To "View" for print prod. This still links to the editor.
  *
- * @param array    $actions Actions.
- * @param \WP_Post $post The post.
+ * @param array<string, string> $actions Actions.
+ * @param \WP_Post              $post The post.
  *
- * @return array Modified actions
+ * @return array<string, string> Modified actions
  */
 function modify_print_issue_actions( $actions, $post ) {
 	if ( EDW_PRINT_ISSUE_CPT !== $post->post_type ) {
@@ -284,9 +300,9 @@ function modify_print_issue_actions( $actions, $post ) {
 /**
  * Remove "Edit" from the Print Issue bulk actions dropdown
  *
- * @param array $actions Actions.
+ * @param array<string, string> $actions Actions.
  *
- * @return array Modified actions
+ * @return array<string, string> Modified actions
  */
 function remove_bulk_edit( $actions ) {
 	unset( $actions['edit'] );
@@ -296,6 +312,8 @@ function remove_bulk_edit( $actions ) {
 
 /**
  * Remove the entire "Publish" box for print prod users
+ *
+ * @return void
  */
 function remove_publish_box() {
 	if ( ! User\current_user_can_edit_print_issue() ) {
@@ -335,7 +353,6 @@ function filter_publish_date_text( $text ) {
 			EDW_PRINT_ISSUE_CPT === sanitize_text_field( wp_unslash( $_GET['post_type'] ) )
 		)
 	) {
-
 		if ( 'Publish <b>immediately</b>' === $text ) {
 			return 'Issue Date:';
 		}
@@ -376,16 +393,15 @@ function filter_publish_date_text( $text ) {
  * Gives explicit order to the side metaboxes of a print issue
  * Namely, make the submit div always last
  *
- * @param bool|array $order Incoming order, may be false.
+ * @param false|array<string, string> $order Incoming order, may be false.
  *
- * @return array The ordered order
+ * @return array<string, string> The ordered order
  */
 function get_side_metabox_order( $order ) {
 
 	global $wp_meta_boxes;
 
 	if ( false === $order ) {
-
 		$order = array();
 
 		// Get all registered metaboxes, but only the KEYS (slugs).
@@ -443,12 +459,12 @@ function get_side_metabox_order( $order ) {
 /**
  * Yields keys of an array, recursively
  *
- * @param array $ary The mouth from which to pull the teeth.
- * @param int   $max_depth The max number of recursions to perform.
- * @param int   $depth The current depth of the array (used in recursion).
- * @param array $array_keys The current set of array keys (used in recursion).
+ * @param array<mixed> $ary The mouth from which to pull the teeth.
+ * @param int|float    $max_depth The max number of recursions to perform (INF for no limit).
+ * @param int          $depth The current depth of the array (used in recursion).
+ * @param array<mixed> $array_keys The current set of array keys (used in recursion).
  *
- * @return array
+ * @return array<mixed>
  */
 function array_keys_recursive( $ary, $max_depth = INF, $depth = 0, $array_keys = array() ) {
 	if ( $depth < $max_depth ) {
@@ -585,6 +601,8 @@ function filter_admin_title_for_rov( $title ) {
 
 /**
  * Remove the post locking notice for the RO view on PI editor screen.
+ *
+ * @return void
  */
 function remove_post_locking_notice_for_rov() {
 	if (
@@ -603,10 +621,10 @@ function remove_post_locking_notice_for_rov() {
  *
  * Mainly used in the CPT List Table
  *
- * @param array    $post_states States of the post.
- * @param \WP_Post $post Current post.
+ * @param array<string, string> $post_states States of the post.
+ * @param \WP_Post              $post Current post.
  *
- * @return array Maybe modified post states
+ * @return array<string, string> Maybe modified post states
  */
 function hide_post_states( $post_states, $post ) {
 

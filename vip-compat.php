@@ -3,6 +3,7 @@
  * Handles the VIP functionality.
  *
  * @package Eight_Day_Week
+ *
  * phpcs:disable WordPressVIPMinimum.Functions.RestrictedFunctions -- This is the entire reason for this file.
  */
 
@@ -30,10 +31,11 @@ function plugins_url( $file ) {
 /**
  * Duplicate a role and its capabilities.
  *
- * @param mixed  $from_role The role to duplicate from.
- * @param mixed  $to_role The role to duplicate to.
- * @param string $to_role_name The name of the duplicated role.
- * @param array  $new_caps The capabilities to add to the duplicated role.
+ * @param mixed               $from_role The role to duplicate from.
+ * @param mixed               $to_role The role to duplicate to.
+ * @param string              $to_role_name The name of the duplicated role.
+ * @param array<string, bool> $new_caps The capabilities to add to the duplicated role.
+ * @return void
  */
 function duplicate_role( $from_role, $to_role, $to_role_name, $new_caps ) {
 	if ( function_exists( 'wpcom_vip_duplicate_role' ) ) {
@@ -49,7 +51,7 @@ function duplicate_role( $from_role, $to_role, $to_role_name, $new_caps ) {
  *
  * @param string $role Role name.
  *
- * @return array Array of caps for the role
+ * @return array<string, bool> Array of caps for the role
  */
 function get_role_caps( $role ) {
 	if ( function_exists( 'wpcom_vip_get_role_caps' ) ) {
@@ -58,7 +60,7 @@ function get_role_caps( $role ) {
 		$caps     = array();
 		$role_obj = get_role( $role );
 
-		if ( $role_obj && isset( $role_obj->capabilities ) ) {
+		if ( $role_obj ) {
 			$caps = $role_obj->capabilities;
 		}
 	}
@@ -71,9 +73,10 @@ function get_role_caps( $role ) {
  *
  * Usage: add_role( 'super-editor', 'Super Editor', array( 'level_0' => true ) );
  *
- * @param string $role Role name.
- * @param string $name Display name for the role.
- * @param array  $capabilities Key/value array of capabilities for the role.
+ * @param string              $role Role name.
+ * @param string              $name Display name for the role.
+ * @param array<string, bool> $capabilities Key/value array of capabilities for the role.
+ * @return void
  */
 function add_role( $role, $name, $capabilities ) {
 	if ( function_exists( 'wpcom_vip_add_role' ) ) {
@@ -103,8 +106,9 @@ function add_role( $role, $name, $capabilities ) {
  *
  * Usage: add_role_caps( 'contributor', array( 'upload_files' ) );
  *
- * @param string $role Role name.
- * @param array  $caps Capabilities to add to the role.
+ * @param string   $role Role name.
+ * @param string[] $caps Capabilities to add to the role.
+ * @return void
  */
 function add_role_caps( $role, $caps ) {
 	if ( function_exists( 'wpcom_vip_add_role_caps' ) ) {
@@ -123,8 +127,9 @@ function add_role_caps( $role, $caps ) {
  *
  * Usage: merge_role_caps( 'author', array( 'publish_posts' => false ) );
  *
- * @param string $role Role name.
- * @param array  $caps Key/value array of capabilities for this role.
+ * @param string              $role Role name.
+ * @param array<string, bool> $caps Key/value array of capabilities for this role.
+ * @return void
  */
 function merge_role_caps( $role, $caps ) {
 	if ( function_exists( 'wpcom_vip_merge_role_caps' ) ) {

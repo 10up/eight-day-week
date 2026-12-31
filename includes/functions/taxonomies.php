@@ -16,6 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * Swaps out default taxonomy metabox for a dropdown metabox
  *
  * @param string $tax_slug The register taxonomy slug.
+ * @return void
  */
 function add_taxonomy_dropdown_meta_box( $tax_slug ) {
 	$taxonomy = get_taxonomy( $tax_slug );
@@ -41,15 +42,16 @@ function add_taxonomy_dropdown_meta_box( $tax_slug ) {
 /**
  * Displays a taxonomy dropdown box metabox
  *
- * @param \WP_Post $post The currently edited post.
- * @param array    $metabox Contains args from the add_meta_box func. Important one: pass in a Taxonomy object.
+ * @param \WP_Post                                         $post The currently edited post.
+ * @param array{args: array{taxonomy: \WP_Taxonomy|false}} $metabox Contains args from the add_meta_box func. Important one: pass in a Taxonomy object.
+ * @return void
  */
 function create_taxonomy_dropdown_metabox( $post, $metabox ) {
 
 	$taxonomy = $metabox['args']['taxonomy'];
 
 	// Bail if invalid taxonomy or not an object.
-	if ( ! is_object( $taxonomy ) || ( is_object( $taxonomy ) && ! get_taxonomy( $taxonomy->name ) ) ) {
+	if ( ! is_object( $taxonomy ) || ! get_taxonomy( $taxonomy->name ) ) {
 		return;
 	}
 
@@ -112,26 +114,23 @@ function create_taxonomy_dropdown_metabox( $post, $metabox ) {
 	}
 
 	// Loop terms and check if they're associated with this post.
-	if ( $terms ) {
-		foreach ( $terms as $term ) {
+	foreach ( $terms as $term ) {
+		$val = $h ? $term->term_id : $term->slug;
 
-			$val = $h ? $term->term_id : $term->slug;
+		$select .= '<option value="' . absint( $val ) . '"';
 
-			$select .= '<option value="' . absint( $val ) . '"';
+		// If so, they get "checked".
+		$selected = (
+			! empty( $existing ) &&
+			in_array( (int) $term->term_id, $existing, true )
+		) || count( $terms ) <= 1;
+		$select  .= selected( $selected, true, false );
 
-			// If so, they get "checked".
-			$selected = (
-				! empty( $existing ) &&
-				in_array( (int) $term->term_id, $existing, true )
-			) || count( $terms ) <= 1;
-			$select  .= selected( $selected, true, false );
+		$select .= '> ' . esc_html( $term->name ) . '</option>';
 
-			$select .= '> ' . esc_html( $term->name ) . '</option>';
-
-			// This is used for print prod users.
-			if ( $selected ) {
-				$selected_term = $term->name;
-			}
+		// This is used for print prod users.
+		if ( $selected ) {
+			$selected_term = $term->name;
 		}
 	}
 
